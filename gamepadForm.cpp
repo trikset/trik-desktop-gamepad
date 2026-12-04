@@ -570,7 +570,7 @@ void GamepadForm::changeEvent(QEvent *event)
 
 void GamepadForm::handleButtonPress(QWidget *widget)
 {
-	QPushButton *padButton = dynamic_cast<QPushButton *> (widget);
+	QPushButton *padButton = qobject_cast<QPushButton *> (widget);
 	padButton->setChecked(true);
 	auto key = controlButtonsHash.key(padButton);
 	QKeyEvent keyEvent(QEvent::KeyPress, key, Qt::NoModifier);
@@ -579,7 +579,7 @@ void GamepadForm::handleButtonPress(QWidget *widget)
 
 void GamepadForm::handleButtonRelease(QWidget *widget)
 {
-	QPushButton *padButton = dynamic_cast<QPushButton *> (widget);
+	QPushButton *padButton = qobject_cast<QPushButton *> (widget);
 	padButton->setChecked(false);
 	auto key = controlButtonsHash.key(padButton);
 	QKeyEvent keyEvent(QEvent::KeyRelease, key, Qt::NoModifier);
