@@ -229,6 +229,16 @@ Buttons disabled.</translation>
         <translation>&amp;German</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>&amp;Spanish</source>
+        <translation>&amp;Spanish</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Vietnamese</source>
+        <translation>&amp;Vietnamese</translation>
+    </message>
+    <message>
         <location line="+2"/>
         <source>&amp;Image</source>
         <translation>&amp;Image</translation>

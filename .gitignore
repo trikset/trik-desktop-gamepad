@@ -24,6 +24,7 @@ moc_predefs.h
 qmake_qmake_qm_files.qrc
 *.qm
 target_wrapper.sh
+*.moc
 
 # Vera++ specific
 vera++/params
