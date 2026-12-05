@@ -78,6 +78,18 @@ void AccelerateStrategy::setSpeed(int newSpeed)
 	speed = newSpeed;
 }
 
+void AccelerateStrategy::reset()
+{
+	Strategy::reset();
+	workTimer.stop();
+	stopTimerForPad1.stop();
+	stopTimerForPad2.stop();
+	powers = {{X1, 0}, {Y1, 0}, {X2, 0}, {Y2, 0}};
+	cntPowers = {{X1, 0}, {Y1, 0}, {X2, 0}, {Y2, 0}};
+	pad1WasActive = false;
+	pad2WasActive = false;
+}
+
 void AccelerateStrategy::stopPads(int padNumber)
 {
 
@@ -165,7 +177,7 @@ void AccelerateStrategy::dealWithButtons(QKeyEvent *keyEvent)
 	}
 }
 
-void AccelerateStrategy::checkPower(int &power, int &cnt, QSet<Qt::Key> set)
+void AccelerateStrategy::checkPower(int &power, int &cnt, const QSet<Qt::Key> &set)
 {
 	if (power) {
 		bool contains = false;

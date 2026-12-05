@@ -20,7 +20,6 @@
 #include "strategy.h"
 
 #include <QtCore/QTimer>
-#include <QtCore/QSignalMapper>
 
 /// class that generates commands from pad with various values depending on time a key is pressed
 class AccelerateStrategy : public Strategy
@@ -35,6 +34,8 @@ public:
 	void processEvent(QEvent *event) final;
 	/// set period of time to check dealWithPads
 	void setSpeed(int newSpeed);
+	/// reset state and stop timers
+	void reset() override;
 
 private slots:
 	/// slot for stopping pads if they were active
@@ -52,7 +53,7 @@ private:
 	enum Power { X1 = 0, Y1, X2, Y2 };
 
 	/// checks if some key from set was pressed no longer than 1 tact
-	void checkPower(int &power, int &cnt, QSet<Qt::Key> set);
+	void checkPower(int &power, int &cnt, const QSet<Qt::Key> &set);
 	QMap<Power, int> powers;
 	QMap<int, Power> indices;
 	QMap<int, int> additions;

@@ -26,7 +26,6 @@
 #include <QMenuBar>
 #include <QTcpSocket>
 #include <QTranslator>
-#include <QSignalMapper>
 #include <QShortcut>
 #include <QMovie>
 #include <QThread>
@@ -122,7 +121,7 @@ private Q_SLOTS:
 	/// handling application state
 	void dealWithApplicationState(Qt::ApplicationState state);
 
-	void saveImageToClipboard(QVideoFrame buffer);
+	void saveImageToClipboard(const QVideoFrame &buffer);
 	void requestImage();
 
 Q_SIGNALS:
@@ -168,6 +167,8 @@ private:
 	QAction *mEnglishLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
 	QAction *mFrenchLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
 	QAction *mGermanLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
+	QAction *mSpanishLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
+	QAction *mVietnameseLanguageAction {nullptr}; // TODO [Doesn't have | Has] ownership
 
 	QActionGroup *mLanguages {nullptr}; // TODO [Doesn't have | Has] ownership
 

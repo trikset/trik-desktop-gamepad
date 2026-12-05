@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Fastest check first — fail-fast on style issues
   format:
     runs-on: ubuntu-latest
     steps:
@@ -19,6 +20,7 @@ jobs:
           fallback-style: 'none'
 
   build:
+    needs: format
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -32,6 +34,7 @@ jobs:
           - os: ubuntu-latest
             os-name: linux
             qt-version: '5.15.2'
+            run-clang-tidy: true
 
           - os: macos-latest
             os-name: mac
@@ -60,10 +63,21 @@ jobs:
           arch: ${{ startsWith(matrix.os-name, 'win') && format('win32_mingw{0}', matrix.mingw-short-version) || ''}}
           tools: ${{ startsWith(matrix.os-name, 'win') && format('tools_mingw,qt.tools.win32_mingw{0}0', matrix.mingw-short-version) || '' }}
           modules: ${{ matrix.modules }}
+          cache: true
 
       - name: Install dependencies
         if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get install -y gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-plugins-base
+
+      - name: Check translations up-to-date
+        if: matrix.run-clang-tidy
+        run: |
+          lupdate trikDesktopGamepad.pro
+          git diff --exit-code -- languages/*.ts
+
+      - name: Install bear (for clang-tidy)
+        if: matrix.run-clang-tidy
+        run: sudo apt-get install -y bear
 
       - name: Update PATH
         if: ${{ startsWith(matrix.os-name, 'win') }}
@@ -89,7 +103,7 @@ jobs:
             git config --global core.autocrlf true
 
       - name: QMake
-        run: 'qmake trikDesktopGamepad.pro CONFIG+=release'
+        run: 'qmake trikDesktopGamepad.pro CONFIG+=release CONFIG+=sanitize CONFIG+=sanitize-address'
 
       - name: QMake all
         timeout-minutes: 1
@@ -98,3 +112,19 @@ jobs:
       - name: Make all
         timeout-minutes: 10
         run: make -j $(nproc) all
+
+      - name: Make check
+        if: matrix.os == 'ubuntu-latest'
+        timeout-minutes: 5
+        run: |
+          export QT_QPA_PLATFORM=offscreen
+          cd tests
+          qmake tests.pro CONFIG+=release CONFIG+=testcase
+          make check -k -j $(nproc)
+
+      - name: Clang-tidy
+        if: always() && matrix.run-clang-tidy
+        run: |
+          bear -- make clean && bear -- make -j $(nproc) all
+          run-clang-tidy -j $(nproc) -quiet \
+            -source-filter="^$(pwd)/(?!moc_|qrc_|thirdparty/|ui_)" 2>&1 | head -100
