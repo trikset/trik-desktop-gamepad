@@ -26,7 +26,6 @@
 #include <QMenuBar>
 #include <QTcpSocket>
 #include <QTranslator>
-#include <QSignalMapper>
 #include <QShortcut>
 #include <QMovie>
 #include <QThread>
@@ -122,7 +121,7 @@ private Q_SLOTS:
 	/// handling application state
 	void dealWithApplicationState(Qt::ApplicationState state);
 
-	void saveImageToClipboard(QVideoFrame buffer);
+	void saveImageToClipboard(const QVideoFrame &buffer);
 	void requestImage();
 
 Q_SIGNALS:

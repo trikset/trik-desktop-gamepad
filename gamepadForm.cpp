@@ -444,7 +444,7 @@ bool GamepadForm::eventFilter(QObject *obj, QEvent *event)
 
 	} else if (event->type() == QEvent::KeyRelease) {
 
-		QKeyEvent *keyEvent = dynamic_cast<QKeyEvent *>(event);
+		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
 
 		auto releasedKey = keyEvent->key();
 		if (controlButtonsHash.keys().contains(releasedKey))
@@ -483,7 +483,7 @@ void GamepadForm::dealWithApplicationState(Qt::ApplicationState state)
 	}
 }
 
-void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
+void GamepadForm::saveImageToClipboard(const QVideoFrame &buffer)
 {
 	if (isFrameNecessary) {
 		isFrameNecessary = false;
@@ -571,7 +571,7 @@ void GamepadForm::changeEvent(QEvent *event)
 
 void GamepadForm::handleButtonPress(QWidget *widget)
 {
-	QPushButton *padButton = dynamic_cast<QPushButton *>(widget);
+	auto *padButton = dynamic_cast<QPushButton *>(widget);
 	padButton->setChecked(true);
 	auto key = controlButtonsHash.key(padButton);
 	QKeyEvent keyEvent(QEvent::KeyPress, key, Qt::NoModifier);
@@ -580,7 +580,7 @@ void GamepadForm::handleButtonPress(QWidget *widget)
 
 void GamepadForm::handleButtonRelease(QWidget *widget)
 {
-	QPushButton *padButton = dynamic_cast<QPushButton *>(widget);
+	auto *padButton = dynamic_cast<QPushButton *>(widget);
 	padButton->setChecked(false);
 	auto key = controlButtonsHash.key(padButton);
 	QKeyEvent keyEvent(QEvent::KeyRelease, key, Qt::NoModifier);

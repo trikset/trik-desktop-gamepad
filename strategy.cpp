@@ -20,7 +20,6 @@
 #include "standardStrategy.h"
 #include "accelerateStrategy.h"
 
-// defining static variable
 void Strategy::reset()
 {
 	mPressedKeys.clear();

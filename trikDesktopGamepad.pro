@@ -19,12 +19,12 @@
 QMAKE_CXXFLAGS += -Wall -Wextra -Wpedantic -Wold-style-cast -Wconversion
 QMAKE_CXXFLAGS += -Winit-self -Wunreachable-code
 QMAKE_CXXFLAGS += -Werror -Wno-conversion
-QMAKE_CXXFLAGS += -Wno-error=deprecated-declarations
 
 # Suppressing warnings in Qt system headers files
 QMAKE_CXXFLAGS += -isystem "$$[QT_INSTALL_HEADERS]"
 # QMAKE_CXXFLAGS += -isystem "$(QTDIR)/include/QtMultimediaWidgets"
 !lessThan(QT_MAJOR_VERSION, 6):DEFINES += TRIK_USE_QT6
+!lessThan(QT_MAJOR_VERSION, 6):DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000
 TARGET = gamepad
 TEMPLATE = app
 
@@ -49,16 +49,18 @@ lsan.files = lsan.supp
 lsan.path = $$OUT_PWD
 OTHER_FILES += $$lsan.files
 
-#copy LSan suppressions to build dir (skip if same as source dir)
-!equals(PWD, OUT_PWD) {
-	copy_lsan.commands = $(COPY_FILE) $$shell_path($$PWD/$$lsan.files) $$shell_path($$lsan.path)
-	export(copy_lsan)
-	first.depends += copy_lsan
-	export(first.depends)
-	QMAKE_EXTRA_TARGETS += first copy_lsan
-}
+#copy LSan suppressions to build dir
+copy_lsan.commands = $(COPY_FILE) $$shell_path($$PWD/$$lsan.files) $$shell_path($$lsan.path) || true
+export(copy_lsan)
+first.depends += copy_lsan
+export(first.depends)
+QMAKE_EXTRA_TARGETS += first copy_lsan
 
 # Apple removed AGL from macOS 26 (Tahoe) SDK. Qt's mac.conf and module .pri
 # files set QMAKE_LIBS_OPENGL = -framework OpenGL -framework AGL. Override here
 # after module loading so opengl.prf reads the corrected value.
 macx: QMAKE_LIBS_OPENGL = -framework OpenGL
+
+tests {
+    SUBDIRS += tests
+}
