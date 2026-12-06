@@ -1,0 +1,11 @@
+# ---------------------------------------------------------------------------
+# Clazy configuration for trik-desktop-gamepad
+# ---------------------------------------------------------------------------
+# Usage:
+#   clazy-standalone -p . --ignore-dirs='thirdparty' --only-qt \
+#     -checks="$(grep -v '^#' .clazy | paste -sd,)"
+
+level0,level1
+# Project-level exclusions (checks that fire on Qt internal headers only)
+-qproperty-without-notify
+-qenums
