@@ -104,15 +104,15 @@ jobs:
       - name: Run clazy
         continue-on-error: true
         run: |
-          CLazyChecks="level0,level1,-qproperty-without-notify,-qenums"
+          ClazyChecks="$(grep -v '^\s*#' .clazy | grep . | paste -sd,)"
           clazy-standalone -p . \
             --ignore-dirs='thirdparty' \
             --only-qt \
-            --checks="$CLazyChecks" \
-            -extra-arg='-Wno-error' \
+            --header-filter='^'"$PWD"'/' \
+            --checks="$ClazyChecks" \
             main.cpp gamepadForm.cpp connectForm.cpp \
             connectionManager.cpp standardStrategy.cpp \
-            accelerateStrategy.cpp strategy.cpp 2>&1
+            accelerateStrategy.cpp strategy.cpp
 
   build-more:
     needs: build

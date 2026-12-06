@@ -3,9 +3,7 @@
 # ---------------------------------------------------------------------------
 # Usage:
 #   clazy-standalone -p . --ignore-dirs='thirdparty' --only-qt \
-#     -checks="$(grep -v '^#' .clazy | paste -sd,)"
+#     --header-filter='^'"$PWD"'/' \
+#     -checks="$(grep -v '^\s*#' .clazy | grep . | paste -sd,)"
 
 level0,level1
-# Project-level exclusions (checks that fire on Qt internal headers only)
--qproperty-without-notify
--qenums
