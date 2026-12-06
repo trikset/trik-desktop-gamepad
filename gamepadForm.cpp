@@ -538,14 +538,18 @@ void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
 			const uchar *data = frame.bits();
 #endif
 
-			img = QImage(width, height, QImage::Format_RGB32);
-			/// converting from yuv420 to rgb32
-			for (qsizetype i = 0; i < height; i++)
-				for (qsizetype j = 0; j < width; j++) {
-					int y = static_cast<int>(data[i * width + j]);
-					int u = static_cast<int>(data[(i / 2) * (width / 2) + (j / 2) + size]);
-					int v = static_cast<int>(
-						data[(i / 2) * (width / 2) + (j / 2) + size + (size / 4)]);
+			qsizetype uvWidth = (width + 1) / 2;
+				qsizetype uvHeight = (height + 1) / 2;
+				qsizetype uvSize = uvWidth * uvHeight;
+				img = QImage(width, height, QImage::Format_RGB32);
+				/// converting from yuv420 to rgb32
+				for (qsizetype i = 0; i < height; i++)
+					for (qsizetype j = 0; j < width; j++) {
+						int y = static_cast<int>(data[i * width + j]);
+						int u = static_cast<int>(
+							data[(i / 2) * uvWidth + (j / 2) + size]);
+						int v = static_cast<int>(
+							data[(i / 2) * uvWidth + (j / 2) + size + uvSize]);
 
 					int r = y + int(1.13983 * (v - 128));
 					int g = y - int(0.39465 * (u - 128)) - int(0.58060 * (v - 128));
