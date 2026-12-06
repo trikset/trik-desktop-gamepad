@@ -529,9 +529,9 @@ void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
 				imageFormat);
 #endif
 		} else {
-			int width = frame.width();
-			int height = frame.height();
-			int size = height * width;
+			qsizetype width = frame.width();
+			qsizetype height = frame.height();
+			qsizetype size = height * width;
 #ifdef TRIK_USE_QT6
 			const uchar *data = frame.bits(0);
 #else
@@ -540,8 +540,8 @@ void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
 
 			img = QImage(width, height, QImage::Format_RGB32);
 			/// converting from yuv420 to rgb32
-			for (int i = 0; i < height; i++)
-				for (int j = 0; j < width; j++) {
+			for (qsizetype i = 0; i < height; i++)
+				for (qsizetype j = 0; j < width; j++) {
 					int y = static_cast<int>(data[i * width + j]);
 					int u = static_cast<int>(data[(i / 2) * (width / 2) + (j / 2) + size]);
 					int v = static_cast<int>(
