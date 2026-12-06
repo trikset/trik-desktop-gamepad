@@ -551,9 +551,9 @@ void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
 						int v = static_cast<int>(
 							data[(i / 2) * uvWidth + (j / 2) + size + uvSize]);
 
-					int r = y + int(1.13983 * (v - 128));
-					int g = y - int(0.39465 * (u - 128)) - int(0.58060 * (v - 128));
-					int b = y + int(2.03211 * (u - 128));
+					int r = y + int(1.402 * (v - 128));
+					int g = y - int(0.344136 * (u - 128)) - int(0.714136 * (v - 128));
+					int b = y + int(1.772 * (u - 128));
 
 					r = qBound(0, r, 255);
 					g = qBound(0, g, 255);
