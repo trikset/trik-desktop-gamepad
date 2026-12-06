@@ -49,7 +49,8 @@ void StandardStrategy::processEvent(QEvent *event)
 
 		if (resultingPowerX1 != 0 || resultingPowerY1 != 0) {
 			Q_EMIT commandPrepared(QString("pad 1 %1 %2 \n").arg(resultingPowerX1).arg(resultingPowerY1));
-		} else if (resultingPowerX2 != 0 || resultingPowerY2 != 0) {
+		}
+		if (resultingPowerX2 != 0 || resultingPowerY2 != 0) {
 			Q_EMIT commandPrepared(QString("pad 2 %1 %2 \n").arg(resultingPowerX2).arg(resultingPowerY2));
 		}
 
