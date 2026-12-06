@@ -419,6 +419,9 @@ void GamepadForm::setUpControlButtonsHash()
 	controlButtonsHash.insert(Qt::Key_Right, mUi->buttonPad2Right);
 	controlButtonsHash.insert(Qt::Key_Up, mUi->buttonPad2Up);
 	controlButtonsHash.insert(Qt::Key_Down, mUi->buttonPad2Down);
+	for (auto it = controlButtonsHash.constBegin(); it != controlButtonsHash.constEnd(); ++it) {
+		mReverseButtonHash.insert(it.value(), it.key());
+	}
 }
 
 void GamepadForm::setLabels()
@@ -491,10 +494,10 @@ void GamepadForm::sendCommand(const QString &command)
 
 void GamepadForm::changeMode(Strategies type)
 {
-	auto oldStratedy = strategy;
+	auto oldStrategy = strategy;
 	strategy = Strategy::getStrategy(type, this);
 	connect(strategy, &Strategy::commandPrepared, this, &GamepadForm::sendCommand);
-	delete oldStratedy;
+	delete oldStrategy;
 }
 
 void GamepadForm::dealWithApplicationState(Qt::ApplicationState state)
@@ -602,7 +605,7 @@ void GamepadForm::handleButtonPress(QWidget *widget)
 	QPushButton *padButton = qobject_cast<QPushButton *>(widget);
 	if (!padButton) return;
 	padButton->setChecked(true);
-	auto key = controlButtonsHash.key(padButton);
+	auto key = mReverseButtonHash.value(padButton);
 	QKeyEvent keyEvent(QEvent::KeyPress, key, Qt::NoModifier);
 	strategy->processEvent(&keyEvent);
 }
@@ -612,7 +615,7 @@ void GamepadForm::handleButtonRelease(QWidget *widget)
 	QPushButton *padButton = qobject_cast<QPushButton *>(widget);
 	if (!padButton) return;
 	padButton->setChecked(false);
-	auto key = controlButtonsHash.key(padButton);
+	auto key = mReverseButtonHash.value(padButton);
 	QKeyEvent keyEvent(QEvent::KeyRelease, key, Qt::NoModifier);
 	strategy->processEvent(&keyEvent);
 }
