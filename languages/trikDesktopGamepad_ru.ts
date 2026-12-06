@@ -174,7 +174,7 @@ Buttons disabled.</source>
         <translation>Не удалось подключиться к роботу</translation>
     </message>
     <message>
-        <location line="+378"/>
+        <location line="+387"/>
         <source>&amp;Connection</source>
         <translation>&amp;Соединение</translation>
     </message>
