@@ -235,7 +235,16 @@ void GamepadForm::showConnectionFailedMessage()
 void GamepadForm::setFontToPadButtons()
 {
 	const int id = QFontDatabase::addApplicationFont(":/fonts/freemono.ttf");
-	const QString family = QFontDatabase::applicationFontFamilies(id).at(0);
+	if (id == -1) {
+		qWarning() << "Failed to load font resource :/fonts/freemono.ttf";
+		return;
+	}
+	const QStringList families = QFontDatabase::applicationFontFamilies(id);
+	if (families.isEmpty()) {
+		qWarning() << "No font families found for loaded font";
+		return;
+	}
+	const QString family = families.at(0);
 	const int pointSize = 50;
 	QFont font(family, pointSize);
 
