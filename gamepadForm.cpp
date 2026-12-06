@@ -559,7 +559,7 @@ void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
 					g = qBound(0, g, 255);
 					b = qBound(0, b, 255);
 
-					img.setPixel(j, i, qRgb(r, g, b));
+					reinterpret_cast<QRgb *>(img.scanLine(i))[j] = qRgb(r, g, b);
 				}
 		}
 
