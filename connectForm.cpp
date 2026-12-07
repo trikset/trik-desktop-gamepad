@@ -54,7 +54,15 @@ ConnectForm::ConnectForm(ConnectionManager *manager, QSettings *settings, QWidge
 void ConnectForm::onConnectButtonClicked()
 {
 	const auto ip = mUi->robotIpLineEdit->text();
-	const quint16 port = static_cast<quint16>(mUi->robotPortLineEdit->text().toInt());
+	const auto portStr = mUi->robotPortLineEdit->text();
+	bool ok = false;
+	const int portInt = portStr.toInt(&ok);
+	if (!ok || portInt < 1 || portInt > 65535) {
+		QMessageBox::warning(this, tr("Invalid Port"),
+			tr("Port must be a number between 1 and 65535."));
+		return;
+	}
+	const quint16 port = static_cast<quint16>(portInt);
 
 	const auto &cameraIp = mUi->cameraIPLineEdit->text().isEmpty() ? ip : mUi->cameraIPLineEdit->text();
 	const auto &cameraPort = mUi->cameraPortLineEdit->text();
