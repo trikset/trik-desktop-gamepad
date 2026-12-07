@@ -70,6 +70,7 @@ void ConnectionManager::reconnectToHost()
 		[&loop](QAbstractSocket::SocketError) { loop.quit(); });
 	mSocket->setProxy(QNetworkProxy::NoProxy);
 	mSocket->connectToHost(mGamepadIp, mGamepadPort);
+	mKeepaliveTimer->stop();
 	loop.exec();
 
 	if (mSocket->state() == QTcpSocket::ConnectedState) {
