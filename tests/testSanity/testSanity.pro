@@ -1,6 +1,12 @@
-QT += testlib
+QT += testlib gui
 CONFIG += testcase
 
-# Apple removed AGL from macOS 26 (Tahoe) SDK.
-macx: QMAKE_LIBS_OPENGL = -framework OpenGL
-SOURCES = testSanity.cpp
+INCLUDEPATH += $$PWD/../.. $$PWD/../../thirdparty/SingleApplication
+
+SOURCES = testSanity.cpp \
+    ../../standardStrategy.cpp \
+    ../../strategy.cpp
+
+HEADERS += \
+    ../../standardStrategy.h \
+    ../../strategy.h

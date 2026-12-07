@@ -34,13 +34,16 @@ void ConnectionManager::init()
 {
 	mKeepaliveTimer = new QTimer(this);
 	mSocket = new QTcpSocket(this);
-	connect(mSocket, &QTcpSocket::stateChanged, this, &ConnectionManager::stateChanged);
+	connect(mSocket, &QTcpSocket::stateChanged, this, [this](QAbstractSocket::SocketState state) {
+		mIsConnected.store(state == QTcpSocket::ConnectedState);
+		Q_EMIT stateChanged(state);
+	});
 	connect(mKeepaliveTimer, &QTimer::timeout, this, [this]() { write("keepalive 4000\n"); });
 }
 
 bool ConnectionManager::isConnected() const
 {
-	return mSocket->state() == QTcpSocket::ConnectedState;
+	return mIsConnected.load();
 }
 
 void ConnectionManager::write(const QString &data)

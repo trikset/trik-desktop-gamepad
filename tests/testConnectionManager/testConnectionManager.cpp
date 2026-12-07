@@ -124,8 +124,12 @@ private slots:
         QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
         ConnectionManager cm(&settings, this);
         cm.init();
-        // No crash means socket and timer were created
-        QVERIFY(true);
+
+        // Verify write() emits dataWasWritten (socket was created and buffers data)
+        QSignalSpy dataSpy(&cm, &ConnectionManager::dataWasWritten);
+        cm.write("hello");
+        QCOMPARE(dataSpy.size(), 1);
+        QCOMPARE(dataSpy.last().at(0).toInt(), 5);  // "hello" is 5 bytes
     }
 
     // Connecting to a real server should succeed

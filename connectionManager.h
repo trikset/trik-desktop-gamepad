@@ -17,6 +17,8 @@
 
 #pragma once
 
+#include <atomic>
+
 #include <QtNetwork/QTcpSocket>
 #include <QTimer>
 #include <QSettings>
@@ -63,4 +65,5 @@ private:
 	QTcpSocket *mSocket {}; // Has ownership
 	QTimer *mKeepaliveTimer {}; // Has ownership
 	QSettings *mSettings; // No ownership
+	std::atomic<bool> mIsConnected{false};
 };
