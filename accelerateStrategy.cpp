@@ -37,7 +37,7 @@ AccelerateStrategy::AccelerateStrategy(int currentSpeed, QObject *parent)
 	pad1 = {Qt::Key_W, Qt::Key_A, Qt::Key_S, Qt::Key_D};
 	pad2 = {Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down};
 	magicButtons = {Qt::Key_1, Qt::Key_2, Qt::Key_3, Qt::Key_4, Qt::Key_5};
-	allKeys = pad1 + pad2 + magicButtons;
+	allKeys = pad1 | pad2 | magicButtons;
 
 	powers = {{X1, 0}, {Y1, 0}, {X2, 0}, {Y2, 0}};
 
