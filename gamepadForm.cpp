@@ -36,9 +36,7 @@ GamepadForm::GamepadForm()
 	mUi->setupUi(this);
 	this->installEventFilter(this);
 	connectionManager = new ConnectionManager(&mSettings);
-	/// passing this to QTcpSocket allows `socket` to be moved
-	/// to another thread with the parent
-	/// when connectionManager.moveToThread() is called
+	/// connectionManager has no parent because it will be moved to a worker thread
 	qRegisterMetaType<QAbstractSocket::SocketState>();
 	connectionManager->moveToThread(&thread);
 	connect(this, &GamepadForm::newConnectionParameters, this, &GamepadForm::restartVideoStream);
@@ -259,7 +257,7 @@ void GamepadForm::setFontToPadButtons()
 	mUi->buttonPad2Right->setFont(font);
 }
 
-void GamepadForm::setButtonChecked(const int &key, bool checkStatus)
+void GamepadForm::setButtonChecked(int key, bool checkStatus)
 {
 	controlButtonsHash[key]->setChecked(checkStatus);
 }
