@@ -51,7 +51,6 @@ GamepadForm::GamepadForm()
 
 GamepadForm::~GamepadForm()
 {
-	connectionManager->deleteLater();
 	thread.quit();
 	thread.wait();
 
