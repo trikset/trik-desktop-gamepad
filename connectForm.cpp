@@ -67,8 +67,6 @@ void ConnectForm::onConnectButtonClicked()
 	const auto &cameraIp = mUi->cameraIPLineEdit->text().isEmpty() ? ip : mUi->cameraIPLineEdit->text();
 	const auto &cameraPort = mUi->cameraPortLineEdit->text();
 
-	this->reject(); //??? Why `reject`?
-
 	mSettings->setValue("cameraIp", cameraIp);
 	mSettings->setValue("cameraPort", cameraPort);
 	mSettings->setValue("gamepadIp", ip);
@@ -76,6 +74,7 @@ void ConnectForm::onConnectButtonClicked()
 
 	connectionManager->setGamepadParams(ip, port);
 	Q_EMIT newConnectionParameters();
+	this->reject();
 }
 
 void ConnectForm::onAdvancedButtonClicked()
