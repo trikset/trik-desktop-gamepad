@@ -32,7 +32,7 @@ private slots:
     void holdW_rampsUp()
     {
         mStrategy->processEvent(pressKey(Qt::Key_W));
-        QTest::qWait(15);  // let one timer tick fire
+        mSpy->wait(100);  // wait for at least one timer tick
         mSpy->wait(1000);  // wait for more ticks
 
         QVERIFY(mSpy->size() >= 2);
