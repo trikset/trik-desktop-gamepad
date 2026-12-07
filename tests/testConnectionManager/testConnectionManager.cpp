@@ -198,7 +198,7 @@ private slots:
         QTemporaryFile settingsFile;
         QVERIFY(settingsFile.open());
         QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
-        settings.setValue("gamepadIp", "127.0.0.22");  // unlikely to have a listener
+        settings.setValue("gamepadIp", "127.0.0.22");  // non-standard IP avoids port 1 listener conflicts on localhost
         settings.setValue("gamepadPort", 1);
         settings.sync();
 
