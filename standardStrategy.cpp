@@ -69,9 +69,9 @@ void StandardStrategy::processEvent(QEvent *event)
 		bool wasPressed = mPressedKeys.contains(key);
 		mPressedKeys -= key;
 
-		if (wasPressed && pad1.contains(key)) {
+		if (wasPressed && pad1.contains(key) && !mPressedKeys.intersects(pad1)) {
 			Q_EMIT commandPrepared(QString("pad 1 up\n"));
-		} else if (wasPressed && pad2.contains(key)) {
+		} else if (wasPressed && pad2.contains(key) && !mPressedKeys.intersects(pad2)) {
 			Q_EMIT commandPrepared(QString("pad 2 up\n"));
 		}
 	}
