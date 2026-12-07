@@ -44,6 +44,9 @@ public:
 	/// checks connection
 	bool isConnected() const;
 
+	/// cache gamepad connection parameters
+	void setGamepadParams(const QString &ip, quint16 port);
+
 public slots:
 	/// Reinstantiate the connection to the desired host
 	void reconnectToHost();
@@ -66,4 +69,6 @@ private:
 	QTimer *mKeepaliveTimer {}; // Has ownership
 	QSettings *mSettings; // No ownership
 	std::atomic<bool> mIsConnected{false};
+	QString mGamepadIp;
+	quint16 mGamepadPort {};
 };

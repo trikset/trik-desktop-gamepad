@@ -66,6 +66,7 @@ void ConnectForm::onConnectButtonClicked()
 	mSettings->setValue("gamepadIp", ip);
 	mSettings->setValue("gamepadPort", port);
 
+	connectionManager->setGamepadParams(ip, port);
 	Q_EMIT newConnectionParameters();
 }
 

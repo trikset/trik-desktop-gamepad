@@ -143,12 +143,12 @@ private slots:
         settings.setValue("gamepadPort", 0);  // will be updated below
 
         TestServer server(this);
-        // why: reconnectToHost uses QSettings values, so we update after server is running
-        settings.setValue("gamepadPort", static_cast<int>(server.port()));
-        settings.sync();
+        // why: reconnectToHost uses cached params, so set them after server is running
+        const auto port = static_cast<quint16>(server.port());
 
         ConnectionManager cm(&settings, this);
         cm.init();
+        cm.setGamepadParams("127.0.0.1", port);
 
         QSignalSpy stateSpy(&cm, &ConnectionManager::stateChanged);
         cm.reconnectToHost();
@@ -171,11 +171,11 @@ private slots:
         settings.setValue("gamepadIp", "127.0.0.1");
 
         TestServer server(this);
-        settings.setValue("gamepadPort", static_cast<int>(server.port()));
-        settings.sync();
+        const auto port = static_cast<quint16>(server.port());
 
         ConnectionManager cm(&settings, this);
         cm.init();
+        cm.setGamepadParams("127.0.0.1", port);
 
         QSignalSpy stateSpy(&cm, &ConnectionManager::stateChanged);
         cm.reconnectToHost();
@@ -203,12 +203,10 @@ private slots:
         QTemporaryFile settingsFile;
         QVERIFY(settingsFile.open());
         QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
-        settings.setValue("gamepadIp", "127.0.0.22");  // unlikely to have a listener
-        settings.setValue("gamepadPort", 1);
-        settings.sync();
 
         ConnectionManager cm(&settings, this);
         cm.init();
+        cm.setGamepadParams("127.0.0.22", 1);  // unlikely to have a listener
 
         QSignalSpy failSpy(&cm, &ConnectionManager::connectionFailed);
         cm.reconnectToHost();
@@ -225,14 +223,13 @@ private slots:
         QTemporaryFile settingsFile;
         QVERIFY(settingsFile.open());
         QSettings settings(settingsFile.fileName(), QSettings::IniFormat);
-        settings.setValue("gamepadIp", "127.0.0.1");
 
         TestServer server(this);
-        settings.setValue("gamepadPort", static_cast<int>(server.port()));
-        settings.sync();
+        const auto port = static_cast<quint16>(server.port());
 
         ConnectionManager cm(&settings, this);
         cm.init();
+        cm.setGamepadParams("127.0.0.1", port);
 
         QSignalSpy stateSpy(&cm, &ConnectionManager::stateChanged);
         cm.reconnectToHost();

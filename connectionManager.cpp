@@ -69,9 +69,7 @@ void ConnectionManager::reconnectToHost()
 	connect(mSocket, &QTcpSocket::errorOccurred, &loop,
 		[&loop](QAbstractSocket::SocketError) { loop.quit(); });
 	mSocket->setProxy(QNetworkProxy::NoProxy);
-	const auto &gamepadIp = mSettings->value("gamepadIp").toString();
-	auto gamepadPort = static_cast<quint16>(mSettings->value("gamepadPort").toUInt());
-	mSocket->connectToHost(gamepadIp, gamepadPort);
+	mSocket->connectToHost(mGamepadIp, mGamepadPort);
 	loop.exec();
 
 	if (mSocket->state() == QTcpSocket::ConnectedState) {
@@ -80,4 +78,10 @@ void ConnectionManager::reconnectToHost()
 		mSocket->abort();
 		Q_EMIT connectionFailed();
 	}
+}
+
+void ConnectionManager::setGamepadParams(const QString &ip, quint16 port)
+{
+	mGamepadIp = ip;
+	mGamepadPort = port;
 }
