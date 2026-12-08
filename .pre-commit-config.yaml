@@ -64,6 +64,6 @@ repos:
 
       - id: xmllint-ui
         name: xmllint (Qt UI/TS files)
-        entry: xmllint --noout
+        entry: bash -c 'command -v xmllint >/dev/null 2>&1 || { echo "xmllint not found, skipping"; exit 0; }; xmllint --noout "$@"' -
         language: system
         files: '\.(ui|ts)$'
