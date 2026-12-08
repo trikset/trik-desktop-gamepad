@@ -31,21 +31,19 @@ void StandardStrategy::processEvent(QEvent *event)
 
 	if (event->type() == QKeyEvent::KeyPress) {
 		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
-		if (!keyEvent) return;
-		if (keyEvent->isAutoRepeat()) return;
+		if (!keyEvent)
+			return;
+		if (keyEvent->isAutoRepeat())
+			return;
 
 		auto key = keyEvent->key();
 		addPressedKey(key);
 		// Handle W A S D buttons
-		resultingPowerX1 =
-			(hasPressedKey(Qt::Key_D) ? 100 : 0) + (hasPressedKey(Qt::Key_A) ? -100 : 0);
-		resultingPowerY1 =
-			(hasPressedKey(Qt::Key_S) ? -100 : 0) + (hasPressedKey(Qt::Key_W) ? 100 : 0);
+		resultingPowerX1 = (hasPressedKey(Qt::Key_D) ? 100 : 0) + (hasPressedKey(Qt::Key_A) ? -100 : 0);
+		resultingPowerY1 = (hasPressedKey(Qt::Key_S) ? -100 : 0) + (hasPressedKey(Qt::Key_W) ? 100 : 0);
 		// Handle arrow buttons
-		resultingPowerX2 = (hasPressedKey(Qt::Key_Right) ? 100 : 0)
-		                   + (hasPressedKey(Qt::Key_Left) ? -100 : 0);
-		resultingPowerY2 = (hasPressedKey(Qt::Key_Down) ? -100 : 0)
-		                   + (hasPressedKey(Qt::Key_Up) ? 100 : 0);
+		resultingPowerX2 = (hasPressedKey(Qt::Key_Right) ? 100 : 0) + (hasPressedKey(Qt::Key_Left) ? -100 : 0);
+		resultingPowerY2 = (hasPressedKey(Qt::Key_Down) ? -100 : 0) + (hasPressedKey(Qt::Key_Up) ? 100 : 0);
 
 		if (resultingPowerX1 != 0 || resultingPowerY1 != 0) {
 			Q_EMIT commandPrepared(QString("pad 1 %1 %2\n").arg(resultingPowerX1).arg(resultingPowerY1));
@@ -61,7 +59,8 @@ void StandardStrategy::processEvent(QEvent *event)
 
 	} else if (event->type() == QKeyEvent::KeyRelease) {
 		auto *keyEvent = dynamic_cast<QKeyEvent *>(event);
-		if (!keyEvent) return;
+		if (!keyEvent)
+			return;
 		auto key = keyEvent->key();
 
 		if (keyEvent->isAutoRepeat()) {

@@ -1,7 +1,8 @@
 # See https://pre-commit.com for more information
+# We prefer auto-fixing hooks. Most issues are fixed automatically on `pre-commit run`.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
         exclude: ^(thirdparty/|fonts/|vera\+\+/)
@@ -10,14 +11,40 @@ repos:
       - id: check-yaml
         args: [--allow-multiple-documents]
         exclude: ^(thirdparty/|fonts/|vera\+\+/|\.clang-format$)
-      - id: check-json
-        exclude: ^(thirdparty/|fonts/|vera\+\+/)
       - id: check-added-large-files
         args: [--maxkb=500]
       - id: check-merge-conflict
       - id: detect-private-key
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: ^(thirdparty/|fonts/|vera\+\+/)
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+        exclude: ^(thirdparty/|fonts/|vera\+\+/)
+      - id: check-shebang-scripts-are-executable
+        exclude: ^(thirdparty/|fonts/|vera\+\+/)
+      - id: pretty-format-json
+        args: [--autofix, --no-sort-keys]
+        exclude: ^(thirdparty/|fonts/|vera\+\+/|\.clang-format$)
+      - id: fix-byte-order-marker
+        exclude: ^(thirdparty/|fonts/|vera\+\+/)
 
-  # Local hooks: run AFTER build (need compile_commands.json)
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v23.1.5
+    hooks:
+      - id: clang-format
+        args: [-i]
+        types: [c++]
+        exclude: ^(thirdparty/|fonts/|vera\+\+/)
+
+  - repo: https://github.com/executablebooks/mdformat
+    rev: 1.0.0
+    hooks:
+      - id: mdformat
+        additional_dependencies:
+          - mdformat-gfm
+        exclude: ^(thirdparty/|fonts/|vera\+\+/)
+
   - repo: local
     hooks:
       - id: clang-tidy
@@ -26,7 +53,7 @@ repos:
         language: system
         files: '\.(cpp|c|h)$'
         args: [-j, '4', -quiet, -source-filter=]
-        # Needs compile_commands.json from bear build — run after `bear -- make`
+        # Requires compile_commands.json — silently skipped if missing
 
       - id: no-build-artifacts
         name: No build artifacts in commit
@@ -34,3 +61,9 @@ repos:
         language: system
         always_run: false
         pass_filenames: false
+
+      - id: xmllint-ui
+        name: xmllint (Qt UI/TS files)
+        entry: xmllint --noout
+        language: system
+        files: '\.(ui|ts)$'

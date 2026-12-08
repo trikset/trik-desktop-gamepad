@@ -57,7 +57,8 @@ void AccelerateStrategy::processEvent(QEvent *event)
 	int eventType = event->type();
 	if (eventType == QEvent::KeyPress || eventType == QEvent::KeyRelease) {
 		auto keyEvent = dynamic_cast<QKeyEvent *>(event);
-		if (!keyEvent) return;
+		if (!keyEvent)
+			return;
 		auto key = static_cast<Qt::Key>(keyEvent->key());
 		if (allKeys.contains(key)) {
 			if (magicButtons.contains(key))

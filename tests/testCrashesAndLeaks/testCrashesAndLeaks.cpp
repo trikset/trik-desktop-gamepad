@@ -12,79 +12,80 @@
 
 class TestCrashesAndLeaks : public QObject
 {
-    Q_OBJECT
+	Q_OBJECT
 
 private slots:
-    // ---- GamepadForm eventFilter null-deref test ----
+	// ---- GamepadForm eventFilter null-deref test ----
 
-    // eventFilter with a non-QKeyEvent (QMouseEvent) must not crash
-    // and must return false (event not handled).
-    void eventFilter_nonKeyEvent_noCrash()
-    {
-        GamepadForm form;
-        QObject *obj = &form;
+	// eventFilter with a non-QKeyEvent (QMouseEvent) must not crash
+	// and must return false (event not handled).
+	void eventFilter_nonKeyEvent_noCrash()
+	{
+		GamepadForm form;
+		QObject *obj = &form;
 
-        QMouseEvent mouseEvent(QEvent::MouseButtonPress, QPointF(0, 0),
-            Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
-        bool result = obj->eventFilter(&form, &mouseEvent);
+		QMouseEvent mouseEvent(QEvent::MouseButtonPress, QPointF(0, 0), Qt::LeftButton, Qt::NoButton,
+			Qt::NoModifier);
+		bool result = obj->eventFilter(&form, &mouseEvent);
 
-        QVERIFY(!result);
-    }
+		QVERIFY(!result);
+	}
 
-    // ---- handleButtonPress/Release null-deref tests ----
+	// ---- handleButtonPress/Release null-deref tests ----
 
-    // handleButtonPress with a non-QPushButton QWidget must not crash.
-    void handleButtonPress_nonPushButton_noCrash()
-    {
-        GamepadForm form;
-        QWidget widget;
+	// handleButtonPress with a non-QPushButton QWidget must not crash.
+	void handleButtonPress_nonPushButton_noCrash()
+	{
+		GamepadForm form;
+		QWidget widget;
 
-        bool invoked = QMetaObject::invokeMethod(&form, "handleButtonPress",
-            Qt::DirectConnection, Q_ARG(QWidget*, &widget));
-        QVERIFY(invoked);
-    }
+		bool invoked = QMetaObject::invokeMethod(&form, "handleButtonPress", Qt::DirectConnection,
+			Q_ARG(QWidget *, &widget));
+		QVERIFY(invoked);
+	}
 
-    // handleButtonRelease with a non-QPushButton QWidget must not crash.
-    void handleButtonRelease_nonPushButton_noCrash()
-    {
-        GamepadForm form;
-        QWidget widget;
+	// handleButtonRelease with a non-QPushButton QWidget must not crash.
+	void handleButtonRelease_nonPushButton_noCrash()
+	{
+		GamepadForm form;
+		QWidget widget;
 
-        bool invoked = QMetaObject::invokeMethod(&form, "handleButtonRelease",
-            Qt::DirectConnection, Q_ARG(QWidget*, &widget));
-        QVERIFY(invoked);
-    }
+		bool invoked = QMetaObject::invokeMethod(&form, "handleButtonRelease", Qt::DirectConnection,
+			Q_ARG(QWidget *, &widget));
+		QVERIFY(invoked);
+	}
 
-    // ---- QTranslator accumulation test ----
+	// ---- QTranslator accumulation test ----
 
-    // changeLanguage must delete the old translator before creating a new one.
-    // After 5 calls, the count of QTranslator children must be at most
-    // (initial count + 1).
-    void changeLanguage_noAccumulation()
-    {
-        GamepadForm form;
+	// changeLanguage must delete the old translator before creating a new one.
+	// After 5 calls, the count of QTranslator children must be at most
+	// (initial count + 1).
+	void changeLanguage_noAccumulation()
+	{
+		GamepadForm form;
 
-        int initialCount = form.findChildren<QTranslator*>().size();
+		int initialCount = form.findChildren<QTranslator *>().size();
 
-        QMetaObject::invokeMethod(&form, "changeLanguage",
-            Qt::DirectConnection, Q_ARG(QString, "i18n/trikDesktopGamepad_en"));
-        QMetaObject::invokeMethod(&form, "changeLanguage",
-            Qt::DirectConnection, Q_ARG(QString, "i18n/trikDesktopGamepad_ru"));
-        QMetaObject::invokeMethod(&form, "changeLanguage",
-            Qt::DirectConnection, Q_ARG(QString, "i18n/trikDesktopGamepad_fr"));
-        QMetaObject::invokeMethod(&form, "changeLanguage",
-            Qt::DirectConnection, Q_ARG(QString, "i18n/trikDesktopGamepad_de"));
-        QMetaObject::invokeMethod(&form, "changeLanguage",
-            Qt::DirectConnection, Q_ARG(QString, "i18n/trikDesktopGamepad_es"));
+		QMetaObject::invokeMethod(&form, "changeLanguage", Qt::DirectConnection,
+			Q_ARG(QString, "i18n/trikDesktopGamepad_en"));
+		QMetaObject::invokeMethod(&form, "changeLanguage", Qt::DirectConnection,
+			Q_ARG(QString, "i18n/trikDesktopGamepad_ru"));
+		QMetaObject::invokeMethod(&form, "changeLanguage", Qt::DirectConnection,
+			Q_ARG(QString, "i18n/trikDesktopGamepad_fr"));
+		QMetaObject::invokeMethod(&form, "changeLanguage", Qt::DirectConnection,
+			Q_ARG(QString, "i18n/trikDesktopGamepad_de"));
+		QMetaObject::invokeMethod(&form, "changeLanguage", Qt::DirectConnection,
+			Q_ARG(QString, "i18n/trikDesktopGamepad_es"));
 
-        int translatorCount = form.findChildren<QTranslator*>().size();
+		int translatorCount = form.findChildren<QTranslator *>().size();
 
-        // Before fix: each call leaks the old translator → count grows unbounded
-        // After fix: old translator is deleted → count ≤ initialCount + 1
-        QVERIFY2(translatorCount <= initialCount + 1,
-            qPrintable(QString("Translator count %1 exceeds initial %2 + 1")
-                .arg(translatorCount).arg(initialCount)));
-    }
+		// Before fix: each call leaks the old translator → count grows unbounded
+		// After fix: old translator is deleted → count ≤ initialCount + 1
+		QVERIFY2(translatorCount <= initialCount + 1,
+			qPrintable(QString("Translator count %1 exceeds initial %2 + 1")
+					.arg(translatorCount)
+					.arg(initialCount)));
+	}
 };
 
 QTEST_MAIN(TestCrashesAndLeaks)
