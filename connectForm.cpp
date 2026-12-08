@@ -58,8 +58,7 @@ void ConnectForm::onConnectButtonClicked()
 	bool ok = false;
 	const int portInt = portStr.toInt(&ok);
 	if (!ok || portInt < 1 || portInt > 65535) {
-		QMessageBox::warning(this, tr("Invalid Port"),
-			tr("Port must be a number between 1 and 65535."));
+		QMessageBox::warning(this, tr("Invalid Port"), tr("Port must be a number between 1 and 65535."));
 		return;
 	}
 	const quint16 port = static_cast<quint16>(portInt);

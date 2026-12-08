@@ -40,7 +40,7 @@ public:
 	/// checks connection
 	bool isConnected() const;
 
-	public slots:
+public slots:
 	/// Reinstantiate the connection to the desired host
 	void reconnectToHost();
 	/// cache gamepad connection parameters
@@ -62,7 +62,7 @@ signals:
 private:
 	QTcpSocket *mSocket {}; // Has ownership
 	QTimer *mKeepaliveTimer {}; // Has ownership
-	std::atomic<bool> mIsConnected{false};
+	std::atomic<bool> mIsConnected {false};
 	QMutex mGamepadParamsMutex;
 	QString mGamepadIp;
 	quint16 mGamepadPort {};

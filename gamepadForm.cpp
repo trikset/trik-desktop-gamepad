@@ -66,8 +66,8 @@ void GamepadForm::startControllerFromSysArgs(const QStringList &args)
 	mSettings.setValue("gamepadIp", gamepadIp);
 	mSettings.setValue("gamepadPort", gamepadPort);
 	const auto portUint = gamepadPort.toUInt();
-	const auto port = (portUint < 1 || portUint > 65535) ? static_cast<quint16>(4444)
-	                                                     : static_cast<quint16>(portUint);
+	const auto port =
+		(portUint < 1 || portUint > 65535) ? static_cast<quint16>(4444) : static_cast<quint16>(portUint);
 	connectionManager->setGamepadParams(gamepadIp, port);
 	Q_EMIT newConnectionParameters();
 }
@@ -173,7 +173,7 @@ void GamepadForm::restartVideoStream()
 	const auto &cPort = mSettings.value("cameraPort").toString();
 	const auto status = player->mediaStatus();
 	if (status == QMediaPlayer::NoMedia || status == QMediaPlayer::EndOfMedia
-		|| status == QMediaPlayer::InvalidMedia) {
+	        || status == QMediaPlayer::InvalidMedia) {
 		// "Initially, there was a &filename=noname.jpg parameter that interfered with the DirectShow backend?
 		const QString url = "http://" + cIp + ":" + cPort + "/?action=stream";
 		// QNetworkRequest nr = QNetworkRequest(url);
@@ -366,7 +366,8 @@ void GamepadForm::createMenu()
 	connect(mFrenchLanguageAction, &QAction::triggered, this, [this, french]() { changeLanguage(french); });
 	connect(mGermanLanguageAction, &QAction::triggered, this, [this, german]() { changeLanguage(german); });
 	connect(mSpanishLanguageAction, &QAction::triggered, this, [this, spanish]() { changeLanguage(spanish); });
-	connect(mVietnameseLanguageAction, &QAction::triggered, this, [this, vietnamese]() { changeLanguage(vietnamese); });
+	connect(mVietnameseLanguageAction, &QAction::triggered, this,
+		[this, vietnamese]() { changeLanguage(vietnamese); });
 
 	mAboutAction = new QAction(this);
 	connect(mAboutAction, &QAction::triggered, this, &GamepadForm::about);
@@ -539,17 +540,15 @@ void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
 #endif
 
 			qsizetype uvWidth = (width + 1) / 2;
-				qsizetype uvHeight = (height + 1) / 2;
-				qsizetype uvSize = uvWidth * uvHeight;
-				img = QImage(width, height, QImage::Format_RGB32);
-				/// converting from yuv420 to rgb32
-				for (qsizetype i = 0; i < height; i++)
-					for (qsizetype j = 0; j < width; j++) {
-						int y = static_cast<int>(data[i * width + j]);
-						int u = static_cast<int>(
-							data[(i / 2) * uvWidth + (j / 2) + size]);
-						int v = static_cast<int>(
-							data[(i / 2) * uvWidth + (j / 2) + size + uvSize]);
+			qsizetype uvHeight = (height + 1) / 2;
+			qsizetype uvSize = uvWidth * uvHeight;
+			img = QImage(width, height, QImage::Format_RGB32);
+			/// converting from yuv420 to rgb32
+			for (qsizetype i = 0; i < height; i++)
+				for (qsizetype j = 0; j < width; j++) {
+					int y = static_cast<int>(data[i * width + j]);
+					int u = static_cast<int>(data[(i / 2) * uvWidth + (j / 2) + size]);
+					int v = static_cast<int>(data[(i / 2) * uvWidth + (j / 2) + size + uvSize]);
 
 					int r = y + int(1.402 * (v - 128));
 					int g = y - int(0.344136 * (u - 128)) - int(0.714136 * (v - 128));
@@ -600,7 +599,8 @@ void GamepadForm::changeEvent(QEvent *event)
 void GamepadForm::handleButtonPress(QWidget *widget)
 {
 	QPushButton *padButton = qobject_cast<QPushButton *>(widget);
-	if (!padButton) return;
+	if (!padButton)
+		return;
 	padButton->setChecked(true);
 	auto key = mReverseButtonHash.value(padButton);
 	QKeyEvent keyEvent(QEvent::KeyPress, key, Qt::NoModifier);
@@ -610,7 +610,8 @@ void GamepadForm::handleButtonPress(QWidget *widget)
 void GamepadForm::handleButtonRelease(QWidget *widget)
 {
 	QPushButton *padButton = qobject_cast<QPushButton *>(widget);
-	if (!padButton) return;
+	if (!padButton)
+		return;
 	padButton->setChecked(false);
 	auto key = mReverseButtonHash.value(padButton);
 	QKeyEvent keyEvent(QEvent::KeyRelease, key, Qt::NoModifier);

@@ -67,7 +67,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+0"/>
         <source>Port must be a number between 1 and 65535.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -150,7 +150,7 @@
         <translation>No se pudo conectar al robot</translation>
     </message>
     <message>
-        <location line="+391"/>
+        <location line="+392"/>
         <source>&amp;Connection</source>
         <translation>&amp;Conexión</translation>
     </message>
