@@ -23,11 +23,6 @@
 #include <QtGui/QKeyEvent>
 #include <QtGui/QFontDatabase>
 
-#ifdef TRIK_USE_QT6
-#else
-#	include <QtMultimedia/QMediaContent>
-#endif
-
 GamepadForm::GamepadForm()
 	: mUi(new Ui::GamepadForm())
 	, strategy(Strategy::getStrategy(Strategies::standardStrategy, this))
@@ -39,10 +34,40 @@ GamepadForm::GamepadForm()
 	/// connectionManager has no parent because it will be moved to a worker thread
 	qRegisterMetaType<QAbstractSocket::SocketState>();
 	connectionManager->moveToThread(&thread);
-	connect(this, &GamepadForm::newConnectionParameters, this, &GamepadForm::restartVideoStream);
+	mVideoController = new VideoController(this);
+	mVideoWidget = new VideoWidget(this);
+	mUi->verticalLayout->insertWidget(0, mVideoWidget);
+
+	connect(this, &GamepadForm::newConnectionParameters, this, [this]() {
+		const auto &cIp = mSettings.value("cameraIp").toString();
+		const auto &cPort = mSettings.value("cameraPort").toString();
+		mVideoController->setUrl(cIp, static_cast<quint16>(cPort.toUInt()));
+	});
 	connect(this, &GamepadForm::newConnectionParameters, connectionManager, &ConnectionManager::reconnectToHost);
+	connect(mVideoController, &VideoController::statusChanged, mVideoWidget, &VideoWidget::setStatus);
+	connect(mVideoController, &VideoController::frameReady, mVideoWidget, &VideoWidget::showFrame);
+	connect(mVideoController, &VideoController::startConnection, this, [this]() {
+		const auto &cIp = mSettings.value("cameraIp").toString();
+		const auto &cPort = mSettings.value("cameraPort").toString();
+		mVideoController->startStream();
+	});
+	connect(connectionManager, &ConnectionManager::stateChanged, this, [this](QAbstractSocket::SocketState state) {
+		if (state == QAbstractSocket::ConnectedState) {
+			mVideoController->onControlConnected();
+		}
+	});
+	connect(mVideoWidget, &VideoWidget::frameUpdated, this, [this]() {
+		if (mScreenshotRequested) {
+			mScreenshotRequested = false;
+			clipboard->setImage(mVideoWidget->lastFrame());
+		}
+	});
 	setUpGamepadForm();
 	thread.start();
+
+	mUi->loadingMediaLabel->setVisible(false);
+	mUi->invalidMediaLabel->setVisible(false);
+	mUi->label->setVisible(false);
 }
 
 GamepadForm::~GamepadForm()
@@ -51,7 +76,6 @@ GamepadForm::~GamepadForm()
 	thread.wait();
 
 	delete connectionManager;
-	delete player;
 	delete mUi;
 }
 
@@ -78,113 +102,8 @@ void GamepadForm::setUpGamepadForm()
 	setFontToPadButtons();
 	setUpControlButtonsHash();
 	createConnection();
-	setVideoController();
 	setLabels();
-	setImageControl();
 	retranslate();
-}
-
-void GamepadForm::setVideoController()
-{
-	videoWidget = new QVideoWidget(this);
-	videoWidget->setMinimumSize(320, 240);
-	videoWidget->setVisible(false);
-	mUi->verticalLayout->addWidget(videoWidget);
-	mUi->verticalLayout->setAlignment(videoWidget, Qt::AlignCenter);
-
-#ifdef TRIK_USE_QT6
-	player = new QMediaPlayer(videoWidget);
-#else
-	player = new QMediaPlayer(videoWidget, QMediaPlayer::StreamPlayback);
-#endif
-
-	connect(player, &QMediaPlayer::mediaStatusChanged, this, &GamepadForm::handleMediaStatusChanged);
-#ifdef TRIK_USE_QT6
-	connect(player, &QMediaPlayer::errorOccurred, this, &GamepadForm::handleMediaPlayerError);
-#else
-	connect(player, QOverload<QMediaPlayer::Error>::of(&QMediaPlayer::error), this,
-		&GamepadForm::handleMediaPlayerError);
-#endif
-
-	player->setVideoOutput(videoWidget);
-
-	movie.setFileName(":/images/loading.gif");
-	mUi->loadingMediaLabel->setVisible(false);
-	mUi->loadingMediaLabel->setMovie(&movie);
-
-	QPixmap pixmap(":/images/noVideoSign.png");
-	mUi->invalidMediaLabel->setPixmap(pixmap);
-
-	mUi->invalidMediaLabel->setVisible(false);
-}
-
-void GamepadForm::handleMediaStatusChanged(QMediaPlayer::MediaStatus status)
-{
-	mTakeImageAction->setEnabled(false);
-	movie.setPaused(true);
-	switch (status) {
-	case QMediaPlayer::StalledMedia:
-	case QMediaPlayer::LoadedMedia:
-	case QMediaPlayer::BufferingMedia:
-		player->play();
-		mTakeImageAction->setEnabled(true);
-		mUi->loadingMediaLabel->setVisible(false);
-		mUi->invalidMediaLabel->setVisible(false);
-		mUi->label->setVisible(false);
-		videoWidget->setVisible(true);
-		break;
-
-	case QMediaPlayer::LoadingMedia:
-		mUi->invalidMediaLabel->setVisible(false);
-		mUi->label->setVisible(false);
-		videoWidget->setVisible(false);
-		mUi->loadingMediaLabel->setVisible(true);
-		movie.setPaused(false);
-		break;
-
-	case QMediaPlayer::InvalidMedia:
-		mUi->loadingMediaLabel->setVisible(false);
-		mUi->label->setVisible(false);
-		videoWidget->setVisible(false);
-		mUi->invalidMediaLabel->setVisible(true);
-		break;
-
-	case QMediaPlayer::NoMedia:
-	case QMediaPlayer::EndOfMedia:
-		mUi->loadingMediaLabel->setVisible(false);
-		mUi->invalidMediaLabel->setVisible(false);
-		videoWidget->setVisible(false);
-		mUi->label->setVisible(true);
-		break;
-
-	default:
-		break;
-	}
-}
-
-void GamepadForm::handleMediaPlayerError(QMediaPlayer::Error error)
-{
-	qDebug() << "ERROR:" << error << player->errorString();
-}
-
-void GamepadForm::restartVideoStream()
-{
-	const auto &cIp = mSettings.value("cameraIp").toString();
-	const auto &cPort = mSettings.value("cameraPort").toString();
-	const auto status = player->mediaStatus();
-	if (status == QMediaPlayer::NoMedia || status == QMediaPlayer::EndOfMedia
-	        || status == QMediaPlayer::InvalidMedia) {
-		// "Initially, there was a &filename=noname.jpg parameter that interfered with the DirectShow backend?
-		const QString url = "http://" + cIp + ":" + cPort + "/?action=stream";
-		// QNetworkRequest nr = QNetworkRequest(url);
-		// nr.setPriority(QNetworkRequest::LowPriority);
-		// nr.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysCache);
-#ifdef TRIK_USE_QT6
-		player->setSource(QUrl(url));
-#else
-		player->setMedia(QUrl(url));
-#endif
-	}
 }
 
 void GamepadForm::checkSocket(QAbstractSocket::SocketState state)
@@ -440,21 +359,6 @@ void GamepadForm::setLabels()
 	mUi->connectingLabel->setVisible(false);
 }
 
-void GamepadForm::setImageControl()
-{
-#ifdef TRIK_USE_QT6
-	sink = videoWidget->videoSink();
-	connect(sink, &QVideoSink::videoFrameChanged, this, &GamepadForm::saveImageToClipboard, Qt::QueuedConnection);
-	player->setVideoSink(sink);
-#else
-	probe = new QVideoProbe(this);
-	connect(probe, &QVideoProbe::videoFrameProbed, this, &GamepadForm::saveImageToClipboard, Qt::QueuedConnection);
-	probe->setSource(player);
-#endif
-	isFrameNecessary = false;
-	clipboard = QApplication::clipboard();
-}
-
 bool GamepadForm::eventFilter(QObject *obj, QEvent *event)
 {
 	Q_UNUSED(obj)
@@ -507,69 +411,9 @@ void GamepadForm::dealWithApplicationState(Qt::ApplicationState state)
 	}
 }
 
-void GamepadForm::saveImageToClipboard(QVideoFrame buffer)
-{
-	if (isFrameNecessary) {
-		isFrameNecessary = false;
-		QVideoFrame frame(buffer);
-#ifdef TRIK_USE_QT6
-		frame.map(QVideoFrame::ReadOnly);
-		QImage::Format imageFormat = QVideoFrameFormat::imageFormatFromPixelFormat(frame.pixelFormat());
-#else
-		frame.map(QAbstractVideoBuffer::ReadOnly);
-		QImage::Format imageFormat = QVideoFrame::imageFormatFromPixelFormat(frame.pixelFormat());
-#endif
-		QImage img;
-		// check whether videoframe can be transformed to qimage by qt
-		if (imageFormat != QImage::Format_Invalid) {
-#ifdef TRIK_USE_QT6
-			img = frame.toImage();
-#else
-			img = QImage(frame.bits(), frame.width(), frame.height(),
-				// frame.bytesPerLine(),
-				imageFormat);
-#endif
-		} else {
-			qsizetype width = frame.width();
-			qsizetype height = frame.height();
-			qsizetype size = height * width;
-#ifdef TRIK_USE_QT6
-			const uchar *data = frame.bits(0);
-#else
-			const uchar *data = frame.bits();
-#endif
-
-			qsizetype uvWidth = (width + 1) / 2;
-			qsizetype uvHeight = (height + 1) / 2;
-			qsizetype uvSize = uvWidth * uvHeight;
-			img = QImage(width, height, QImage::Format_RGB32);
-			/// converting from yuv420 to rgb32
-			for (qsizetype i = 0; i < height; i++)
-				for (qsizetype j = 0; j < width; j++) {
-					int y = static_cast<int>(data[i * width + j]);
-					int u = static_cast<int>(data[(i / 2) * uvWidth + (j / 2) + size]);
-					int v = static_cast<int>(data[(i / 2) * uvWidth + (j / 2) + size + uvSize]);
-
-					int r = y + int(1.402 * (v - 128));
-					int g = y - int(0.344136 * (u - 128)) - int(0.714136 * (v - 128));
-					int b = y + int(1.772 * (u - 128));
-
-					r = qBound(0, r, 255);
-					g = qBound(0, g, 255);
-					b = qBound(0, b, 255);
-
-					reinterpret_cast<QRgb *>(img.scanLine(i))[j] = qRgb(r, g, b);
-				}
-		}
-
-		clipboard->setImage(img);
-		frame.unmap();
-	}
-}
-
 void GamepadForm::requestImage()
 {
-	isFrameNecessary = true;
+	mScreenshotRequested = true;
 }
 
 void GamepadForm::openConnectDialog()

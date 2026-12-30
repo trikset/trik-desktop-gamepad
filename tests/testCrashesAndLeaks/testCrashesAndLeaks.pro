@@ -11,14 +11,22 @@ SOURCES += testCrashesAndLeaks.cpp \
     ../../connectionManager.cpp \
     ../../standardStrategy.cpp \
     ../../accelerateStrategy.cpp \
-    ../../strategy.cpp
+    ../../strategy.cpp \
+    ../../httpStream.cpp \
+    ../../mjpegParser.cpp \
+    ../../videoController.cpp \
+    ../../videoWidget.cpp
 HEADERS += \
     ../../gamepadForm.h \
     ../../connectForm.h \
     ../../connectionManager.h \
     ../../standardStrategy.h \
     ../../accelerateStrategy.h \
-    ../../strategy.h
+    ../../strategy.h \
+    ../../httpStream.h \
+    ../../mjpegParser.h \
+    ../../videoController.h \
+    ../../videoWidget.h
 FORMS += \
     ../../gamepadForm.ui \
     ../../connectForm.ui
