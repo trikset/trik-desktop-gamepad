@@ -32,6 +32,7 @@ class TestVideoController : public QObject
 
 private slots:
 	void init();
+	void cleanup();
 
 	// Initial state
 	void initialStatus_isDisabled();
@@ -78,6 +79,14 @@ void TestVideoController::init()
 {
 	mController = new VideoController(this);
 	mSpy = new QSignalSpy(mController, &VideoController::statusChanged);
+}
+
+void TestVideoController::cleanup()
+{
+	delete mSpy;
+	mSpy = nullptr;
+	delete mController;
+	mController = nullptr;
 }
 
 // --- Initial state ---
@@ -193,8 +202,9 @@ void TestVideoController::retryInterval_is5Seconds()
 void TestVideoController::multipleErrors_retryMultipleTimes()
 {
 	QSignalSpy connectSpy(mController, &VideoController::startConnection);
+	// Leave the connection timeout at its longer default. If both timers
+	// expire together, the timeout can stop the retry before it fires.
 	mController->setRetryInterval(100);
-	mController->setTimeoutInterval(100);
 	mController->setUrl("192.168.77.1", 8080);
 	mController->onConnected();
 
@@ -360,5 +370,5 @@ void TestVideoController::destroy_stopsAllTimers()
 	QCOMPARE(signalCount, countBefore);
 }
 
-QTEST_MAIN(TestVideoController)
+QTEST_GUILESS_MAIN(TestVideoController)
 #include "testVideoController.moc"

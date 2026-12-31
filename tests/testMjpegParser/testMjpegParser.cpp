@@ -61,7 +61,7 @@ private:
 	QByteArray createMultipartStream(const QByteArray &boundary, const QList<QByteArray> &frames);
 };
 
-// --- Minimal valid 1x1 JPEG containing ASCII "FFD8" in scan data ---
+// --- Minimal valid 1x1 JPEG ---
 QByteArray testMjpegParser::validJpeg()
 {
 	// Generate JPEG at runtime to ensure it's valid for this Qt version
@@ -70,22 +70,7 @@ QByteArray testMjpegParser::validJpeg()
 	QBuffer buf;
 	buf.open(QIODevice::WriteOnly);
 	img.save(&buf, "JPEG");
-	QByteArray data = buf.data();
-
-	// Inject ASCII "FFD8" into scan data (after SOS marker)
-	int sosPos = data.indexOf(QByteArray::fromHex("FFDA"));
-	if (sosPos >= 0) {
-		int len = (static_cast<unsigned char>(data[sosPos + 2]) << 8)
-		          | static_cast<unsigned char>(data[sosPos + 3]);
-		int scanStart = sosPos + 2 + len;
-		if (scanStart + 4 < data.size()) {
-			data[scanStart] = 0x46; // 'F'
-			data[scanStart + 1] = 0x46; // 'F'
-			data[scanStart + 2] = 0x44; // 'D'
-			data[scanStart + 3] = 0x38; // '8'
-		}
-	}
-	return data;
+	return buf.data();
 }
 
 // --- Helper: wrap JPEG inside a multipart frame ---
@@ -118,10 +103,10 @@ QByteArray testMjpegParser::createMultipartStream(const QByteArray &boundary, co
 
 void testMjpegParser::initTestCase()
 {
-	// Verify the hardcoded JPEG is valid
+	// Verify the generated JPEG is valid.
 	QImage img;
 	bool ok = img.loadFromData(validJpeg());
-	QVERIFY2(ok, "Built-in JPEG data must be valid");
+	QVERIFY2(ok, "Generated JPEG data must be valid");
 	QCOMPARE(img.size(), QSize(1, 1));
 }
 
@@ -437,9 +422,11 @@ void testMjpegParser::recoversFromCorruptJpegMarker()
 
 void testMjpegParser::boundaryAppearsInJpegData_doesNotSplit()
 {
-	// Craft a scenario where the boundary string appears inside JPEG bytes
 	const QByteArray boundary = "FFD8";
-	const QByteArray jpeg = validJpeg(); // validJpeg starts with FFD8SOI
+	const QByteArray marker = "--" + boundary;
+	QByteArray jpeg = validJpeg();
+	// Insert a JPEG comment after SOI; its length includes the two length bytes.
+	jpeg.insert(2, QByteArray::fromHex("FFFE0008") + marker);
 
 	const QByteArray stream = createMultipartStream(boundary, {createMultipartFrame(boundary, jpeg)});
 
@@ -455,7 +442,7 @@ void testMjpegParser::boundaryAppearsInJpegData_doesNotSplit()
 	// Should emit exactly 1 frame despite boundary appearing in JPEG data
 	QTRY_VERIFY(spy.count() == 1);
 
-	QVERIFY(jpeg.contains(boundary)); // boundary does appear inside JPEG data
+	QCOMPARE(spy.at(0).at(0).toByteArray(), jpeg);
 }
 
 void testMjpegParser::veryLargeFrame_handled()
