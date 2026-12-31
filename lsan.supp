@@ -5,5 +5,10 @@ leak:QVideoProbe::QVideoProbe
 leak:QVideoProbe::setSource(QMediaObject*)
 leak:QVideoWidget::setMediaObject(QMediaObject*)
 
+#for -platform offscreen
+leak:QGuiApplicationPrivate::createPlatformIntegration()
+#for -platform qwayland
+leak:QtWaylandClient::QWaylandDisplay::registry_global(unsigned int, QString const&, unsigned int)
+leak:QtWaylandClient::QWaylandInputDevice::QWaylandInputDevice
 #leaks in Qt5.12
 #leak:QXcbIntegration::createPlatformWindow

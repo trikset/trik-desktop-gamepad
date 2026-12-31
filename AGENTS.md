@@ -116,7 +116,7 @@ ln -sf .tmp/build/compile_commands.json /path/to/project/root/compile_commands.j
 # known: IBus/Wayland QSocketNotifier false-positive during QApplication ctor
 # causes SIGABRT under this flag; tests pass without it)
 cd /path/to/project/root/tests
-qmake tests.pro CONFIG+=release CONFIG+=testcase
+qmake tests.pro CONFIG+=release CONFIG+=testcase CONFIG+=ccache CONFIG+=force_debug_info CONFIG+=sanitizer CONFIG+=sanitize_address CONFIG+=sanitize_undefined
 QT_FATAL_WARNINGS=1 make check -j$(nproc) 2>&1 | tee .tmp/tests.log
 
 # Run single test suite

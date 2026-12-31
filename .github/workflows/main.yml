@@ -25,7 +25,7 @@ jobs:
           cache: true
 
       - name: Install dependencies
-        run: sudo apt-get install -y gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-plugins-base libxml2-utils
+        run: sudo apt-get install -y ccache gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-plugins-base libxml2-utils
 
       - name: Check translations up-to-date
         run: |
@@ -160,7 +160,7 @@ jobs:
 
       - name: Install dependencies (macOS)
         if: matrix.os == 'macos-latest'
-        run: brew install gstreamer
+        run: brew install ccache gstreamer
 
       - name: Update PATH
         if: ${{ startsWith(matrix.os-name, 'win') }}
@@ -200,7 +200,7 @@ jobs:
         timeout-minutes: 5
         run: |
           cd tests
-          qmake tests.pro CONFIG+=release CONFIG+=testcase
+          qmake tests.pro CONFIG+=release CONFIG+=testcase CONFIG+=ccache CONFIG+=force_debug_info CONFIG+=sanitizer CONFIG+=sanitize_address CONFIG+=sanitize_undefined
           make -j $(nproc)
 
       - name: Enable crash dumps for all test binaries (Windows)
