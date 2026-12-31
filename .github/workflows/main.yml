@@ -200,7 +200,11 @@ jobs:
         timeout-minutes: 5
         run: |
           cd tests
-          qmake tests.pro CONFIG+=release CONFIG+=testcase CONFIG+=ccache CONFIG+=force_debug_info CONFIG+=sanitizer CONFIG+=sanitize_address CONFIG+=sanitize_undefined
+          if [ "${{ matrix.os-name }}" != "windows" ]; then
+            qmake tests.pro CONFIG+=release CONFIG+=testcase CONFIG+=ccache CONFIG+=force_debug_info CONFIG+=sanitizer CONFIG+=sanitize_address CONFIG+=sanitize_undefined
+          else
+            qmake tests.pro CONFIG+=release CONFIG+=testcase CONFIG+=ccache CONFIG+=force_debug_info
+          fi
           make -j $(nproc)
 
       - name: Enable crash dumps for all test binaries (Windows)
