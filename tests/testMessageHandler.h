@@ -2,8 +2,8 @@
 
 #ifndef Q_OS_WIN
 
-#include <QtMessageHandler>
-#include <QString>
+#	include <QtMessageHandler>
+#	include <QString>
 
 /// Static initializer that installs the IBus/Wayland QSocketNotifier false-positive
 /// suppression before QApplication construction in test binaries. Identical logic
