@@ -164,11 +164,14 @@ private:
 	/// For setting up translator in app
 	QTranslator *mTranslator {nullptr}; // Has ownership
 
+	/// For Qt system dialog translations
+	QTranslator *mQtTranslator {nullptr}; // Has ownership
+
 	/// object that encapsulates logic with commands
 	Strategy *strategy {nullptr}; // Has ownership
 
-	QHash<int, QPushButton *> controlButtonsHash;
-	QHash<QPushButton *, int> mReverseButtonHash;
+	QHash<int, QPushButton *> controlButtonsHash; // Does not have ownership — keys are button IDs
+	QHash<QPushButton *, int> mReverseButtonHash; // Does not have ownership — keys are widgets owned by UI
 
 	QShortcut *shortcut {nullptr}; // Has ownership
 	/// For changing language whem another language was chosen

@@ -45,9 +45,9 @@ ConnectForm::ConnectForm(ConnectionManager *manager, QSettings *settings, QWidge
 	mUi->cameraPortLineEdit->setText(settings->value("cameraPort", "8080").toString());
 
 	// Connecting buttons with methods
-	connect(mUi->cancelButton, &QPushButton::pressed, this, &QDialog::reject);
-	connect(mUi->connectButton, &QPushButton::pressed, this, &ConnectForm::onConnectButtonClicked);
-	connect(mUi->advancedButton, &QPushButton::pressed, this, &ConnectForm::onAdvancedButtonClicked);
+	connect(mUi->cancelButton, &QPushButton::clicked, this, &QDialog::reject);
+	connect(mUi->connectButton, &QPushButton::clicked, this, &ConnectForm::onConnectButtonClicked);
+	connect(mUi->advancedButton, &QPushButton::clicked, this, &ConnectForm::onAdvancedButtonClicked);
 	connect(mUi->robotIpLineEdit, &QLineEdit::textEdited, this, &ConnectForm::copyGamepadIpToCameraIp);
 }
 

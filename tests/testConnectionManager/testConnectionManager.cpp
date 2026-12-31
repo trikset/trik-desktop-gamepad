@@ -14,6 +14,8 @@
 
 #include "connectionManager.h"
 
+#include "../testMessageHandler.h"
+
 // TestServer: lightweight TCP server on localhost ephemeral port
 // Accepts one client, records all received lines.
 class TestServer : public QObject

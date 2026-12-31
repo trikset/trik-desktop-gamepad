@@ -48,7 +48,7 @@ jobs:
             git config --global core.autocrlf true
 
       - name: QMake
-        run: 'qmake trikDesktopGamepad.pro CONFIG+=release CONFIG+=sanitize CONFIG+=sanitize-address CONFIG+=sanitize-undefined CONFIG+=tests'
+        run: 'qmake trikDesktopGamepad.pro CONFIG+=release CONFIG+=force_debug_info CONFIG+=sanitizer CONFIG+=sanitize-address CONFIG+=sanitize-undefined CONFIG+=tests'
 
       - name: QMake all
         timeout-minutes: 1
@@ -98,7 +98,7 @@ jobs:
       - name: Generate compile_commands.json with bear
         timeout-minutes: 10
         run: |
-          qmake trikDesktopGamepad.pro CONFIG+=release CONFIG+=tests
+          qmake trikDesktopGamepad.pro CONFIG+=release CONFIG+=force_debug_info CONFIG+=tests
           bear -- make -j $(nproc) all 2>/dev/null || true
 
       - name: Run clazy
@@ -117,6 +117,10 @@ jobs:
   build-more:
     needs: build
     runs-on: ${{ matrix.os }}
+    env:
+      QT_DEBUG_PLUGINS: '1'
+      QT_LOGGING_RULES: '*.debug=true'
+      QT_QPA_PLATFORM: 'offscreen'
     strategy:
       fail-fast: false
       matrix:
@@ -182,7 +186,7 @@ jobs:
             git config --global core.autocrlf true
 
       - name: QMake
-        run: 'qmake trikDesktopGamepad.pro CONFIG+=release'
+        run: 'qmake trikDesktopGamepad.pro CONFIG+=release CONFIG+=force_debug_info'
 
       - name: QMake all
         timeout-minutes: 1
@@ -192,9 +196,65 @@ jobs:
         timeout-minutes: 10
         run: make -j $(nproc) all
 
-      - name: Make check
+      - name: Build tests
         timeout-minutes: 5
         run: |
           cd tests
           qmake tests.pro CONFIG+=release CONFIG+=testcase
+          make -j $(nproc)
+
+      - name: Enable crash dumps for all test binaries (Windows)
+        if: ${{ startsWith(matrix.os-name, 'win') }}
+        shell: pwsh
+        run: |
+          # Create dump directory
+          $dumpDir = "$env:TEMP\crashdumps"
+          New-Item -ItemType Directory -Path $dumpDir -Force | Out-Null
+          Write-Host "Crash dump directory: $dumpDir"
+
+          # Find all .exe files recursively and register each
+          $testBinaries = Get-ChildItem -Path tests -Recurse -Filter "*.exe"
+          Write-Host "Found $($testBinaries.Count) test binaries:"
+          foreach ($exe in $testBinaries) {
+            Write-Host "  Registering: $($exe.FullName) ($($exe.Length) bytes)"
+            $exeName = $exe.Name
+            $regPath = "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\$exeName"
+            New-Item -Path $regPath -Force | Out-Null
+            New-ItemProperty -Path $regPath -Name "DumpType" -Value 2 -PropertyType DWord -Force | Out-Null
+            New-ItemProperty -Path $regPath -Name "DumpFolder" -Value $dumpDir -PropertyType String -Force | Out-Null
+            New-ItemProperty -Path $regPath -Name "CustomDumpFlags" -Value 1 -PropertyType DWord -Force | Out-Null
+          }
+          Write-Host "Crash dump registration complete."
+
+      - name: Run tests
+        timeout-minutes: 5
+        run: |
+          cd tests
           make check -k -j $(nproc)
+
+      - name: Collect crash dumps (Windows)
+        if: ${{ failure() && startsWith(matrix.os-name, 'win') }}
+        shell: pwsh
+        run: |
+          $dumps = Get-ChildItem -Path $env:TEMP -Recurse -Filter "*.dmp" -ErrorAction SilentlyContinue
+          if ($dumps) {
+            New-Item -ItemType Directory -Path crashdumps -Force | Out-Null
+            foreach ($dmp in $dumps) {
+              Copy-Item $dmp.FullName -Destination crashdumps\
+              Write-Host "##[error]Crash dump found: $($dmp.FullName)"
+              Write-Host "##[group]Dump info: $($dmp.Name)"
+              Write-Host "Size: $($dmp.Length) bytes"
+              Write-Host "Modified: $($dmp.LastWriteTime)"
+              Write-Host "##[endgroup]"
+            }
+          } else {
+            Write-Host "No crash dumps found in $env:TEMP"
+          }
+
+      - name: Upload crash dumps
+        if: ${{ failure() && startsWith(matrix.os-name, 'win') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: crash-dumps-${{ matrix.os-name }}
+          path: crashdumps/
+          if-no-files-found: ignore

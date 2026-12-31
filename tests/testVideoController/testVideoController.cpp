@@ -24,6 +24,8 @@
 
 #include "videoController.h"
 
+#include "../testMessageHandler.h"
+
 class TestVideoController : public QObject
 {
 	Q_OBJECT

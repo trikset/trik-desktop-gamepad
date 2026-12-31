@@ -21,6 +21,10 @@ arrows, 1-5) to the same protocol commands.
 - Magic buttons 1-5 (single-shot edge, no release signal)
 - Persistent TCP connection with automatic keepalive (3000ms) and reconnect
 - Configurable host, port, and robot address via settings dialog
+- HTTP MJPEG video streaming from robot camera (TCP socket + QImage, no Qt Multimedia)
+- 5 video states: PLAYING, LOADING, RECONNECTING, UNAVAILABLE, DISABLED
+- FPS counter overlay on video
+- Screenshot to clipboard (Ctrl+I)
 
 ## Screenshot
 
@@ -30,7 +34,7 @@ arrows, 1-5) to the same protocol commands.
 
 ### Prerequisites
 
-- Qt 5.15 or later (qtbase, qtsvg)
+- Qt 5.15 or later (qtbase, qtsvg, qtnetwork) — no Qt Multimedia needed
 - C++17 compiler (GCC 9+, Clang 10+, MSVC 2019+)
 - qmake
 
@@ -41,6 +45,28 @@ git clone https://github.com/trikset/trik-desktop-gamepad.git
 cd trik-desktop-gamepad
 qmake trikDesktopGamepad.pro CONFIG+=release
 make -j$(nproc)
+```
+
+### Build with sanitizers (recommended for development)
+
+```bash
+cd .tmp/build
+qmake CONFIG+=release CONFIG+=sanitize CONFIG+=sanitize-address CONFIG+=sanitize-undefined CONFIG+=tests /path/to/trikDesktopGamepad.pro
+make -j$(nproc)
+```
+
+### Quick debug build
+
+```bash
+cd .tmp/build && qmake CONFIG+=debug /path/to/trikDesktopGamepad.pro && make -j$(nproc)
+```
+
+### MJPEG test server (for testing video without a robot)
+
+```bash
+cd .tmp
+uv run mjpeg_server.py
+# Then point gamepad at localhost:8080
 ```
 
 ### Run tests
@@ -88,18 +114,38 @@ Commands are newline-terminated (`\n`) UTF-8 text sent over TCP to port 4444:
 
 Full specification at [.tmp/gamepad-specs.md](.tmp/gamepad-specs.md).
 
+## Language / i18n
+
+Translations are compiled into the binary via `CONFIG += lrelease embed_translations`.
+6 languages: Russian, English, French, German, Spanish, Vietnamese.
+Language choice persists between runs (stored in QSettings).
+Qt system dialogs also translated (qt\_\*.qm from Qt installation).
+
+## Settings persistence
+
+Gamepad and camera IP/port, language choice, and connection parameters are
+stored in QSettings (platform-native format) and restored on next launch.
+If saved settings exist, the app auto-connects on startup.
+
 ## Project structure
 
 ```
 trik-desktop-gamepad
 ├── accelerateStrategy.cpp/h   -- Ramp-up pad response
 ├── connectForm.cpp/h/.ui      -- Connection settings dialog
-├── connectionManager.cpp/h    -- TCP socket, keepalive, reconnect
-├── gamepadForm.cpp/h/.ui      -- Main gamepad window
+├── connectionManager.cpp/h    -- TCP socket, keepalive, reconnect (worker thread)
+├── gamepadForm.cpp/h/.ui      -- Main gamepad window + video integration
+├── httpStream.cpp/h           -- HTTP MJPEG client (QTcpSocket GET)
+├── mjpegParser.cpp/h          -- Multipart MJPEG frame extractor
 ├── standardStrategy.cpp/h     -- Instant pad response (WASD)
 ├── strategy.cpp/h             -- Abstract strategy interface
-├── tests/                     -- Qt Test suites
+├── videoController.cpp/h      -- Video state machine, retry, timeout
+├── videoWidget.cpp/h          -- Custom video display (QWidget, FPS, 5 states)
+├── tests/                     -- 7 Qt Test suites
 ├── thirdparty/                -- Bundled dependencies
+├── languages/                 -- 6 .ts translation sources
+├── .qm/                       -- Compiled .qm translation files (embedded as qrc)
+├── .tmp/mjpeg_server.py       -- MJPEG test server (scratch, gitignored)
 └── .tmp/gamepad-specs.md      -- Protocol specification
 ```
 

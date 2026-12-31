@@ -36,7 +36,7 @@ Strategy *Strategy::getStrategy(Strategies type, QObject *parent)
 	case Strategies::accelerateStrategy:
 		return new AccelerateStrategy(300, parent);
 	default:
-		Q_UNREACHABLE();
-		return nullptr;
+		Q_UNREACHABLE(); // Never reached — all enum values handled above
+		return nullptr; // Kept to suppress compiler -Wreturn-type warnings
 	}
 }

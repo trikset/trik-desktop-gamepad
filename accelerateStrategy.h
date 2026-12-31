@@ -55,8 +55,13 @@ private:
 	inline static const QMap<int, int> digits {{Qt::Key_1, 1}, {Qt::Key_2, 2}, {Qt::Key_3, 3}, {Qt::Key_4, 4},
 		{Qt::Key_5, 5}};
 
+	static inline const QSet<Qt::Key> pad1XKeys {Qt::Key_A, Qt::Key_D};
+	static inline const QSet<Qt::Key> pad1YKeys {Qt::Key_W, Qt::Key_S};
+	static inline const QSet<Qt::Key> pad2XKeys {Qt::Key_Left, Qt::Key_Right};
+	static inline const QSet<Qt::Key> pad2YKeys {Qt::Key_Up, Qt::Key_Down};
+
 	/// checks if some key from set was pressed no longer than 1 tact
-	void checkPower(int &power, int &cnt, const QSet<Qt::Key> &set);
+	void checkPower(int &power, const QSet<Qt::Key> &set, int &cnt);
 	QMap<Power, int> powers;
 	QMap<int, Power> indices;
 	QMap<int, int> additions;

@@ -46,15 +46,17 @@ void StandardStrategy::processEvent(QEvent *event)
 		resultingPowerY2 = (hasPressedKey(Qt::Key_Down) ? -100 : 0) + (hasPressedKey(Qt::Key_Up) ? 100 : 0);
 
 		if (resultingPowerX1 != 0 || resultingPowerY1 != 0) {
-			Q_EMIT commandPrepared(QString("pad 1 %1 %2\n").arg(resultingPowerX1).arg(resultingPowerY1));
+			Q_EMIT commandPrepared(
+				QStringLiteral("pad 1 %1 %2\n").arg(resultingPowerX1).arg(resultingPowerY1));
 		}
 		if (resultingPowerX2 != 0 || resultingPowerY2 != 0) {
-			Q_EMIT commandPrepared(QString("pad 2 %1 %2 \n").arg(resultingPowerX2).arg(resultingPowerY2));
+			Q_EMIT commandPrepared(
+				QStringLiteral("pad 2 %1 %2\n").arg(resultingPowerX2).arg(resultingPowerY2));
 		}
 
 		// Handle 1 2 3 4 5 buttons
 		if (digits.contains(key)) {
-			Q_EMIT commandPrepared(QString("btn %1 down\n").arg(digits.value(key)));
+			Q_EMIT commandPrepared(QStringLiteral("btn %1 down\n").arg(digits.value(key)));
 		}
 
 	} else if (event->type() == QKeyEvent::KeyRelease) {
@@ -63,19 +65,17 @@ void StandardStrategy::processEvent(QEvent *event)
 			return;
 		auto key = keyEvent->key();
 
-		if (keyEvent->isAutoRepeat()) {
-			removePressedKey(key);
+		if (keyEvent->isAutoRepeat())
 			return;
-		}
 
 		// Handle key release event
 		bool wasPressed = hasPressedKey(key);
 		removePressedKey(key);
 
 		if (wasPressed && pad1.contains(key) && !pressedKeysIntersects(pad1)) {
-			Q_EMIT commandPrepared(QString("pad 1 up\n"));
+			Q_EMIT commandPrepared(QStringLiteral("pad 1 up\n"));
 		} else if (wasPressed && pad2.contains(key) && !pressedKeysIntersects(pad2)) {
-			Q_EMIT commandPrepared(QString("pad 2 up\n"));
+			Q_EMIT commandPrepared(QStringLiteral("pad 2 up\n"));
 		}
 	}
 }

@@ -26,6 +26,7 @@
 class StandardStrategy : public Strategy
 {
 	Q_OBJECT
+	Q_DISABLE_COPY(StandardStrategy)
 public:
 	/// Create new object for this strategy
 	explicit StandardStrategy(QObject *parent = nullptr);

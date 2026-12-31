@@ -22,6 +22,8 @@
 #include <QtWidgets/QMessageBox>
 #include <QtGui/QKeyEvent>
 #include <QtGui/QFontDatabase>
+#include <QLibraryInfo>
+#include <QTimer>
 
 GamepadForm::GamepadForm()
 	: mUi(new Ui::GamepadForm())
@@ -30,10 +32,12 @@ GamepadForm::GamepadForm()
 {
 	mUi->setupUi(this);
 	this->installEventFilter(this);
+	clipboard = QApplication::clipboard();
 	connectionManager = new ConnectionManager();
 	/// connectionManager has no parent because it will be moved to a worker thread
 	qRegisterMetaType<QAbstractSocket::SocketState>();
 	connectionManager->moveToThread(&thread);
+	connect(&thread, &QThread::started, connectionManager, &ConnectionManager::init);
 	mVideoController = new VideoController(this);
 	mVideoWidget = new VideoWidget(this);
 	mUi->verticalLayout->insertWidget(0, mVideoWidget);
@@ -68,6 +72,19 @@ GamepadForm::GamepadForm()
 	mUi->loadingMediaLabel->setVisible(false);
 	mUi->invalidMediaLabel->setVisible(false);
 	mUi->label->setVisible(false);
+
+	const auto savedLanguage = mSettings.value("language").toString();
+	if (!savedLanguage.isEmpty()) {
+		const auto pathToDir = mSettings.value("languagesPath", ":i18n/trikDesktopGamepad").toString();
+		changeLanguage(pathToDir + "_" + savedLanguage);
+	}
+
+	const auto savedGamepadIp = mSettings.value("gamepadIp").toString();
+	if (!savedGamepadIp.isEmpty()) {
+		const auto savedGamepadPort = mSettings.value("gamepadPort", "4444").toString();
+		connectionManager->setGamepadParams(savedGamepadIp, static_cast<quint16>(savedGamepadPort.toUInt()));
+		QTimer::singleShot(0, this, [this]() { Q_EMIT newConnectionParameters(); });
+	}
 }
 
 GamepadForm::~GamepadForm()
@@ -93,7 +110,7 @@ void GamepadForm::startControllerFromSysArgs(const QStringList &args)
 	const auto port =
 		(portUint < 1 || portUint > 65535) ? static_cast<quint16>(4444) : static_cast<quint16>(portUint);
 	connectionManager->setGamepadParams(gamepadIp, port);
-	Q_EMIT newConnectionParameters();
+	QTimer::singleShot(0, this, [this]() { Q_EMIT newConnectionParameters(); });
 }
 
 void GamepadForm::setUpGamepadForm()
@@ -163,7 +180,7 @@ void GamepadForm::setFontToPadButtons()
 		qWarning() << "No font families found for loaded font";
 		return;
 	}
-	const QString family = families.at(0);
+	const QString &family = families.at(0);
 	const int pointSize = 50;
 	QFont font(family, pointSize);
 
@@ -495,7 +512,23 @@ void GamepadForm::changeLanguage(const QString &language)
 		qDebug() << "Failed to load translations for" << language;
 	}
 	qApp->installTranslator(mTranslator);
+
+	// Load Qt system dialog translations
+	delete mQtTranslator;
+	mQtTranslator = new QTranslator(this);
+	if (!mQtTranslator->load("qt_" + language.section('_', -1),
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+		    QLibraryInfo::path(QLibraryInfo::TranslationsPath)
+#else
+		    QLibraryInfo::location(QLibraryInfo::TranslationsPath)
+#endif
+			    )) {
+		qDebug() << "Failed to load Qt translations for" << language;
+	}
+	qApp->installTranslator(mQtTranslator);
+
 	mUi->retranslateUi(this);
+	mSettings.setValue("language", language.section('_', -1));
 }
 
 void GamepadForm::about()

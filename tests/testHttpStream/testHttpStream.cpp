@@ -23,6 +23,8 @@
 
 #include <QtTest>
 #include <QtNetwork/QTcpServer>
+
+#include "../testMessageHandler.h"
 #include <QtNetwork/QTcpSocket>
 #include <QSignalSpy>
 #include <QTimer>
@@ -215,7 +217,7 @@ private slots:
 		QTRY_VERIFY(server.request().size() > 0);
 
 		QByteArray req = server.request();
-		QVERIFY(req.startsWith("GET / HTTP/1.1"));
+		QVERIFY(req.startsWith("GET /?action=stream HTTP/1.1"));
 		QVERIFY(req.contains("Host: 127.0.0.1"));
 	}
 

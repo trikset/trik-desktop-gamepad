@@ -1,10 +1,4 @@
-QT += testlib gui widgets network multimedia multimediawidgets
-CONFIG += testcase
-
-# Apple removed AGL from macOS 26 (Tahoe) SDK.
-macx: QMAKE_LIBS_OPENGL = -framework OpenGL
-macx: LIBS -= -framework AGL
-INCLUDEPATH += $$PWD/../.. $$PWD/../../thirdparty/SingleApplication
+INCLUDEPATH += $$PWD/../../thirdparty/SingleApplication
 SOURCES += testCrashesAndLeaks.cpp \
     ../../gamepadForm.cpp \
     ../../connectForm.cpp \
@@ -33,3 +27,5 @@ FORMS += \
 RESOURCES += \
     ../../images.qrc \
     ../../fonts.qrc
+
+include(../common.pri)

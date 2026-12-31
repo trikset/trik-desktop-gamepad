@@ -52,7 +52,7 @@ private:
 	VideoStatus mStatus {VideoStatus::DISABLED};
 	QList<qint64> mFrameTimestamps;
 	double mFps {};
-	QMovie *mLoadingMovie;
-	QLabel *mLoadingLabel;
+	QMovie *mLoadingMovie; // Has ownership
+	QLabel *mLoadingLabel; // Has ownership
 	QPixmap mNoVideoPixmap;
 };

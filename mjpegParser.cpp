@@ -126,8 +126,9 @@ void MjpegParser::start()
 
 		if (!jpegData.isEmpty()) {
 			if (mVerifyJpeg) {
-				if (jpegData.startsWith(QByteArray::fromHex("FFD8"))
-				        && jpegData.endsWith(QByteArray::fromHex("FFD9"))) {
+				static const QByteArray jpegStart = QByteArray::fromHex("FFD8");
+				static const QByteArray jpegEnd = QByteArray::fromHex("FFD9");
+				if (jpegData.startsWith(jpegStart) && jpegData.endsWith(jpegEnd)) {
 					Q_EMIT frameReady(jpegData);
 				} else {
 					Q_EMIT parseError("Corrupt JPEG data");
@@ -150,7 +151,6 @@ int MjpegParser::findNextBoundary(int startPos) const
 			return -1;
 
 		// Accept any occurrence (for recovery from truncated data)
-		pos = idx + 1;
 		return idx;
 	}
 

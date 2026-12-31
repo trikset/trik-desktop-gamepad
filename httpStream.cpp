@@ -17,33 +17,35 @@
 HttpStream::HttpStream(QObject *parent)
 	: QObject(parent)
 {
-	mSocket = new QTcpSocket(this);
-	mTimeoutTimer = new QTimer(this);
-	mTimeoutTimer->setSingleShot(true);
-
-	mBodyData = new QByteArray();
-	mBodyBuffer = new QBuffer(mBodyData, this);
-
-	connect(mSocket, &QTcpSocket::connected, this, &HttpStream::onConnected);
-	connect(mSocket, &QTcpSocket::disconnected, this, &HttpStream::onDisconnected);
-	connect(mSocket, &QTcpSocket::readyRead, this, &HttpStream::onReadyRead);
-	connect(mSocket, &QTcpSocket::errorOccurred, this, &HttpStream::onError);
-	connect(mTimeoutTimer, &QTimer::timeout, this, &HttpStream::onTimeout);
+	mBodyBuffer = new QBuffer(&mBodyData, this);
 }
 
 HttpStream::~HttpStream()
 {
-	mTimeoutTimer->stop();
-	mSocket->abort();
+	if (mTimeoutTimer)
+		mTimeoutTimer->stop();
+	if (mSocket)
+		mSocket->abort();
 }
 
 void HttpStream::connectToHost(const QString &host, quint16 port)
 {
+	if (!mSocket) {
+		mSocket = new QTcpSocket(this);
+		mTimeoutTimer = new QTimer(this);
+		mTimeoutTimer->setSingleShot(true);
+		connect(mSocket, &QTcpSocket::connected, this, &HttpStream::onConnected);
+		connect(mSocket, &QTcpSocket::disconnected, this, &HttpStream::onDisconnected);
+		connect(mSocket, &QTcpSocket::readyRead, this, &HttpStream::onReadyRead);
+		connect(mSocket, &QTcpSocket::errorOccurred, this, &HttpStream::onError);
+		connect(mTimeoutTimer, &QTimer::timeout, this, &HttpStream::onTimeout);
+	}
+
 	mHost = host;
 	mPort = port;
 	mHeadParsed = false;
 	mBuffer.clear();
-	mBodyData->clear();
+	mBodyData.clear();
 	mBodyBuffer->close();
 	mStatusCode = 0;
 	mContentType.clear();
@@ -59,19 +61,23 @@ void HttpStream::connectToHost(const QString &host, quint16 port)
 
 void HttpStream::abort()
 {
-	mTimeoutTimer->stop();
-	mSocket->abort();
+	if (mTimeoutTimer)
+		mTimeoutTimer->stop();
+	if (mSocket)
+		mSocket->abort();
 }
 
 void HttpStream::close()
 {
-	mTimeoutTimer->stop();
-	mSocket->disconnectFromHost();
+	if (mTimeoutTimer)
+		mTimeoutTimer->stop();
+	if (mSocket)
+		mSocket->disconnectFromHost();
 }
 
 bool HttpStream::isConnected() const
 {
-	return mSocket->state() == QAbstractSocket::ConnectedState;
+	return mSocket && mSocket->state() == QAbstractSocket::ConnectedState;
 }
 
 QIODevice *HttpStream::body() const
@@ -108,8 +114,8 @@ void HttpStream::onReadyRead()
 			mBodyStartIndex = headerEnd + termLen;
 			mTimeoutTimer->stop();
 
-			mBodyData->clear();
-			mBodyData->append(mBuffer.mid(mBodyStartIndex));
+			mBodyData.clear();
+			mBodyData.append(mBuffer.mid(mBodyStartIndex));
 			mBodyBuffer->open(QIODevice::ReadOnly);
 
 			if (mStatusCode == 200) {
@@ -120,7 +126,7 @@ void HttpStream::onReadyRead()
 			}
 		}
 	} else {
-		mBodyData->append(newData);
+		mBodyData.append(newData);
 		Q_EMIT bodyReady();
 	}
 }
@@ -157,11 +163,6 @@ void HttpStream::onTimeout()
 {
 	Q_EMIT error("Connection timed out");
 	mSocket->abort();
-}
-
-void HttpStream::emitBodyReady()
-{
-	Q_EMIT bodyReady();
 }
 
 void HttpStream::parseResponseHead(const QByteArray &data)
@@ -214,7 +215,7 @@ void HttpStream::parseResponseHead(const QByteArray &data)
 
 void HttpStream::sendHttpGetRequest()
 {
-	QByteArray request = QString("GET / HTTP/1.1\r\n"
+	QByteArray request = QString("GET /?action=stream HTTP/1.1\r\n"
 				     "Host: %1:%2\r\n"
 				     "Connection: close\r\n"
 				     "\r\n")

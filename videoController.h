@@ -65,10 +65,10 @@ private:
 	void setStatus(VideoStatus newStatus);
 
 	VideoStatus mStatus {VideoStatus::DISABLED};
-	QTimer *mRetryTimer;
-	QTimer *mTimeoutTimer;
-	HttpStream *mHttpStream {};
-	MjpegParser *mParser {};
+	QTimer *mRetryTimer; // Has ownership
+	QTimer *mTimeoutTimer; // Has ownership
+	HttpStream *mHttpStream {}; // Has ownership
+	MjpegParser *mParser {}; // Has ownership
 	QImage mLastFrame;
 	QString mHost;
 	quint16 mPort {};

@@ -182,29 +182,45 @@ private slots:
 		QCOMPARE(lastCommand(), QString("pad 1 up\n"));
 	}
 
+	// Auto-repeat KeyRelease must NOT remove the key from mPressedKeys
+	// why: Qt sends KeyRelease with isAutoRepeat=true when a held key repeats;
+	//      removing it would corrupt pad state mid-hold
+	void autoRepeatRelease_doesNotCorruptState()
+	{
+		mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W, false).get()); // initial press
+		QCOMPARE(lastCommand(), QString("pad 1 0 100\n"));
+		mSpy->clear();
+		mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_W, true).get()); // auto-repeat release
+		QCOMPARE(mSpy->size(), 0); // no command from auto-repeat
+		// Real release must still work — key should still be pressed
+		mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_W).get());
+		QCOMPARE(mSpy->size(), 1);
+		QCOMPARE(lastCommand(), QString("pad 1 up\n"));
+	}
+
 	// Arrow keys → pad 2
 	void pressArrowUp_emitsPad2Forward()
 	{
 		mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_Up).get());
-		QCOMPARE(lastCommand(), QString("pad 2 0 100 \n"));
+		QCOMPARE(lastCommand(), QString("pad 2 0 100\n"));
 	}
 
 	void pressArrowDown_emitsPad2Backward()
 	{
 		mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_Down).get());
-		QCOMPARE(lastCommand(), QString("pad 2 0 -100 \n"));
+		QCOMPARE(lastCommand(), QString("pad 2 0 -100\n"));
 	}
 
 	void pressArrowLeft_emitsPad2Left()
 	{
 		mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_Left).get());
-		QCOMPARE(lastCommand(), QString("pad 2 -100 0 \n"));
+		QCOMPARE(lastCommand(), QString("pad 2 -100 0\n"));
 	}
 
 	void pressArrowRight_emitsPad2Right()
 	{
 		mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_Right).get());
-		QCOMPARE(lastCommand(), QString("pad 2 100 0 \n"));
+		QCOMPARE(lastCommand(), QString("pad 2 100 0\n"));
 	}
 
 	void pressSA_diagonal()

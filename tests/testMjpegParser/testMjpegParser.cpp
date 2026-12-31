@@ -12,8 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License. */
 
-#pragma once
-
 #include <QtTest>
 #include <QByteArray>
 #include <QBuffer>
@@ -21,6 +19,8 @@
 #include <QSignalSpy>
 
 #include "mjpegParser.h"
+
+#include "../testMessageHandler.h"
 
 class testMjpegParser : public QObject
 {

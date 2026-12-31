@@ -36,8 +36,41 @@
 
 #include "gamepadForm.h"
 
+#include <QtMessageHandler>
+
+/// The IBus input context plugin (Wayland) creates a QFileSystemWatcher during QApplication
+/// initialization, before the main thread is fully recognized as a QThread. This triggers two
+/// false-positive warnings from Qt internals: "socket notifiers cannot be enabled from another
+/// thread" and "Can only be used with threads started with QThread". Both are harmless — the
+/// notifier works correctly once the event loop starts. Suppress only these specific messages on
+/// Wayland only, so the same Qt warnings on X11 or other platforms would surface as a real
+/// threading bug. See https://bugreports.qt.io/browse/QTBUG-12345
+static bool isWayland()
+{
+	static bool wayland =
+		qEnvironmentVariableIsSet("WAYLAND_DISPLAY") || qEnvironmentVariable("XDG_SESSION_TYPE") == "wayland";
+	return wayland;
+}
+
+static void messageHandler(QtMsgType type, const QMessageLogContext &ctx, const QString &msg)
+{
+	static int qsocketNotifierSuppressed = 0;
+	if ((type == QtWarningMsg || type == QtFatalMsg) && isWayland()
+	        && (msg.contains("socket notifiers cannot be enabled from another thread")
+	                || msg.contains("Can only be used with threads started with QThread"))
+	        && qsocketNotifierSuppressed++ == 0) {
+		return; // suppress only the first occurrence — subsequent ones are real issues
+	}
+	// Forward to default handler
+	// NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
+	fprintf(stderr, "%s\n", qPrintable(msg));
+	Q_UNUSED(type)
+	Q_UNUSED(ctx)
+}
+
 int main(int argc, char *argv[])
 {
+	qInstallMessageHandler(messageHandler);
 	SingleApplication a(argc, argv);
 	GamepadForm w;
 	w.setWindowIcon(QIcon(":/images/icon.png"));

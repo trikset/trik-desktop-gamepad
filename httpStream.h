@@ -48,19 +48,18 @@ private Q_SLOTS:
 	void onReadyRead();
 	void onError(QAbstractSocket::SocketError socketError);
 	void onTimeout();
-	void emitBodyReady();
 
 private:
 	void parseResponseHead(const QByteArray &data);
 	void sendHttpGetRequest();
 
-	QTcpSocket *mSocket;
-	QTimer *mTimeoutTimer;
+	QTcpSocket *mSocket {}; // Has ownership
+	QTimer *mTimeoutTimer {}; // Has ownership
 	QString mHost;
 	quint16 mPort {};
 	QByteArray mBuffer;
-	QByteArray *mBodyData;
-	QBuffer *mBodyBuffer;
+	QByteArray mBodyData; // Owned — value member, managed by QBuffer
+	QBuffer *mBodyBuffer; // Does not have ownership — wraps mBodyData
 	bool mHeadParsed {false};
 	int mStatusCode {};
 	QString mContentType;

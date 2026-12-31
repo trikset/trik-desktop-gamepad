@@ -10,6 +10,8 @@
 
 #include "gamepadForm.h"
 
+#include "../testMessageHandler.h"
+
 class TestCrashesAndLeaks : public QObject
 {
 	Q_OBJECT
@@ -80,9 +82,10 @@ private slots:
 		int translatorCount = form.findChildren<QTranslator *>().size();
 
 		// Before fix: each call leaks the old translator → count grows unbounded
-		// After fix: old translator is deleted → count ≤ initialCount + 1
-		QVERIFY2(translatorCount <= initialCount + 1,
-			qPrintable(QString("Translator count %1 exceeds initial %2 + 1")
+		// After fix: old translator is deleted → count ≤ initialCount + 2
+		// (+1 for mQtTranslator for Qt system dialogs, +1 for app translator)
+		QVERIFY2(translatorCount <= initialCount + 2,
+			qPrintable(QString("Translator count %1 exceeds initial %2 + 2")
 					.arg(translatorCount)
 					.arg(initialCount)));
 	}

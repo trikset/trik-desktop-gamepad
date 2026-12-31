@@ -46,6 +46,9 @@ vera++/params
 # Agent workspace
 .omo/
 
+# Agent instructions (local only, not committed)
+AGENTS.md
+
 # Virtual environment
 .venv/
 

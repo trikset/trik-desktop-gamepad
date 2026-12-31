@@ -41,7 +41,7 @@ private:
 	int parseContentLength(const QByteArray &headers) const;
 
 	QByteArray mBoundary;
-	QIODevice *mDevice {};
+	QIODevice *mDevice {}; // Does not have ownership
 	QByteArray mBuffer;
 	bool mVerifyJpeg {};
 };

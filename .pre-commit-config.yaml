@@ -52,7 +52,7 @@ repos:
         entry: run-clang-tidy
         language: system
         files: '\.(cpp|c|h)$'
-        args: [-j, '4', -quiet, -source-filter=]
+        args: [-j, '4', -quiet, '-source-filter=^((?!moc_).)*$']
         # Requires compile_commands.json — silently skipped if missing
 
       - id: no-build-artifacts

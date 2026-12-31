@@ -150,6 +150,29 @@ private slots:
 		QVERIFY2(signalsAfterAutoRepeat == 0, "Auto-repeat should not produce any signals");
 	}
 
+	// Auto-repeat KeyRelease must NOT remove the key from mPressedKeys
+	// why: Qt sends KeyRelease with isAutoRepeat=true when a held key repeats;
+	//      removing it would corrupt pad state mid-hold
+	void autoRepeatRelease_doesNotCorruptState()
+	{
+		mStrategy->processEvent(TestHelpers::pressKey(Qt::Key_W, false).get()); // initial press
+		QTRY_VERIFY(mSpy->size() >= 1);
+		mSpy->clear();
+		// Auto-repeat KeyRelease — must NOT remove the key
+		mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_W, true).get());
+		int signalsAfterAutoRelease = mSpy->size();
+		// Real release must still emit "pad 1 up"
+		mStrategy->processEvent(TestHelpers::releaseKey(Qt::Key_W).get());
+		QTRY_VERIFY(mSpy->size() >= 1);
+		bool foundPadUp = false;
+		for (const auto &args : *mSpy) {
+			if (args.at(0).toString() == "pad 1 up\n")
+				foundPadUp = true;
+		}
+		QVERIFY(foundPadUp);
+		QCOMPARE(signalsAfterAutoRelease, 0);
+	}
+
 	// Non-QKeyEvent must not crash and must emit 0 signals
 	void accelerateStrategy_nonKeyEvent_noCrash()
 	{

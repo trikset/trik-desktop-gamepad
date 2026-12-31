@@ -34,6 +34,7 @@ public:
 	explicit ConnectionManager(QObject *parent = nullptr);
 	~ConnectionManager();
 
+public slots:
 	/// inits manager after moved to correct thread
 	void init();
 

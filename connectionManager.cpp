@@ -21,26 +21,14 @@
 ConnectionManager::ConnectionManager(QObject *parent)
 	: QObject(parent)
 {
-	mKeepaliveTimer = new QTimer(this);
-	mSocket = new QTcpSocket(this);
-	connect(mSocket, &QTcpSocket::stateChanged, this, [this](QAbstractSocket::SocketState state) {
-		mIsConnected.store(state == QTcpSocket::ConnectedState);
-		Q_EMIT stateChanged(state);
-	});
-	connect(mKeepaliveTimer, &QTimer::timeout, this, [this]() { write("keepalive 4000\n"); });
-	connect(mSocket, &QTcpSocket::errorOccurred, this, [this](QAbstractSocket::SocketError) {
-		if (mIsConnected.load()) {
-			reconnectToHost();
-		}
-	});
 }
 
-ConnectionManager::~ConnectionManager()
-{
-}
+ConnectionManager::~ConnectionManager() = default;
 
 void ConnectionManager::init()
 {
+	mKeepaliveTimer = new QTimer(this);
+	connect(mKeepaliveTimer, &QTimer::timeout, this, [this]() { write("keepalive 4000\n"); });
 }
 
 bool ConnectionManager::isConnected() const
@@ -73,6 +61,20 @@ void ConnectionManager::reset()
 void ConnectionManager::reconnectToHost()
 {
 	reset();
+	if (!mSocket) {
+		mSocket = new QTcpSocket(this);
+		mSocket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
+		connect(mSocket, &QTcpSocket::stateChanged, this, [this](QAbstractSocket::SocketState state) {
+			mIsConnected.store(state == QTcpSocket::ConnectedState);
+			Q_EMIT stateChanged(state);
+		});
+		connect(mSocket, &QTcpSocket::errorOccurred, this, [this](QAbstractSocket::SocketError) {
+			if (mIsConnected.load()) {
+				reconnectToHost();
+			}
+		});
+	}
+
 	mSocket->setProxy(QNetworkProxy::NoProxy);
 
 	disconnect(mSocket, &QTcpSocket::connected, this, nullptr);

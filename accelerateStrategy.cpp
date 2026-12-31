@@ -70,8 +70,6 @@ void AccelerateStrategy::processEvent(QEvent *event)
 						dealWithPads();
 					} else
 						removePressedKey(key);
-				} else if (eventType == QEvent::KeyRelease) {
-					removePressedKey(key);
 				}
 			}
 
@@ -137,8 +135,8 @@ void AccelerateStrategy::dealWithPads()
 			}
 		}
 		if (pad1WasActive) {
-			checkPower(powers[X1], cntPowers[X1], QSet<Qt::Key> {Qt::Key_A, Qt::Key_D});
-			checkPower(powers[Y1], cntPowers[Y1], QSet<Qt::Key> {Qt::Key_W, Qt::Key_S});
+			checkPower(powers[X1], pad1XKeys, cntPowers[X1]);
+			checkPower(powers[Y1], pad1YKeys, cntPowers[Y1]);
 		}
 
 		if (isSomeKeyFromPad1) {
@@ -159,8 +157,8 @@ void AccelerateStrategy::dealWithPads()
 			}
 		}
 		if (pad2WasActive) {
-			checkPower(powers[X2], cntPowers[X2], QSet<Qt::Key> {Qt::Key_Left, Qt::Key_Right});
-			checkPower(powers[Y2], cntPowers[Y2], QSet<Qt::Key> {Qt::Key_Up, Qt::Key_Down});
+			checkPower(powers[X2], pad2XKeys, cntPowers[X2]);
+			checkPower(powers[Y2], pad2YKeys, cntPowers[Y2]);
 		}
 
 		if (isSomeKeyFromPad2) {
@@ -179,7 +177,7 @@ void AccelerateStrategy::dealWithButtons(QKeyEvent *keyEvent)
 	}
 }
 
-void AccelerateStrategy::checkPower(int &power, int &cnt, const QSet<Qt::Key> &set)
+void AccelerateStrategy::checkPower(int &power, const QSet<Qt::Key> &set, int &cnt)
 {
 	if (power) {
 		bool contains = false;

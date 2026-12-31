@@ -145,12 +145,12 @@
         <translation></translation>
     </message>
     <message>
-        <location filename="../gamepadForm.cpp" line="+231"/>
+        <location filename="../gamepadForm.cpp" line="+167"/>
         <source>Couldn&apos;t connect to robot</source>
         <translation>Không thể kết nối với robot</translation>
     </message>
     <message>
-        <location line="+392"/>
+        <location line="+317"/>
         <source>&amp;Connection</source>
         <translation>&amp;Kết nối</translation>
     </message>
@@ -230,7 +230,7 @@
         <translation>&amp;Giới thiệu</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+32"/>
         <source>About TRIK Gamepad</source>
         <translation>Giới thiệu TRIK Gamepad</translation>
     </message>
