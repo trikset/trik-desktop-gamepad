@@ -266,7 +266,7 @@ jobs:
 
       - name: Upload crash dumps
         if: ${{ failure() && startsWith(matrix.os-name, 'win') }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: crash-dumps-windows-${{ matrix.windows-arch }}
           path: crashdumps/
@@ -274,7 +274,7 @@ jobs:
 
       - name: Upload Gamepad executable (Windows)
         if: matrix.os-name == 'windows'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gamepad-windows-${{ matrix.windows-arch }}-mingw${{ matrix.mingw-short-version }}
           path: release/gamepad.exe
